@@ -108,5 +108,19 @@ $Strategies = @(
             InpSlAtr = 2.0; InpTpAtr = 6.0; InpChandelierAtr = 3.0
             InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G10'
+        Expert = 'EA2027\EA2027_G10_GoldMTFConfluence'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G10_GoldMTFConfluence_XAUUSD_H1_20261220_223458.htm'
+        Inputs = @{
+            InpSignalMode = 0; InpTenkan = 9; InpKijun = 26; InpSenkou = 52
+            InpUseTrendFilter = $true; InpH4Confluence = $true; InpH4EmaPeriod = 200
+            InpAllowSell = $false; InpSlAtr = 2.0; InpTpAtr = 6.0; InpChandelierAtr = 3.0
+            InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )

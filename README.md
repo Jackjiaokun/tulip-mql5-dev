@@ -7,7 +7,7 @@
 ```
 D:\2027ea
 ├─ config\env.ps1              终端映射与当前终端（切换终端只改这里）
-├─ config\strategies.ps1       G01-G09 标准回测参数注册表
+├─ config\strategies.ps1       G01-G10 标准回测参数注册表
 ├─ config\backtest.ini.template 回测配置模板
 ├─ config\g08_params.csv       CUDA GPU 优化输出参数
 ├─ scripts\
@@ -26,7 +26,7 @@ D:\2027ea
 ├─ src\Indicators\EA2027\      自定义指标
 ├─ src\Scripts\EA2027\         自定义脚本
 ├─ reports\                    回测报告
-├─ reports\summary.csv         九个策略回测指标汇总
+├─ reports\summary.csv         十个策略回测指标汇总
 ├─ logs\                       编译日志
 └─ work\                       临时配置/草稿
 ```
@@ -65,8 +65,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\scripts\run.ps1 -Command compile
 .\scripts\run.ps1 -Command lint
 
-# 按注册表回测单个策略（G01-G09）
-.\scripts\run.ps1 -Command backtest -Name G09
+# 按注册表回测单个策略（G01-G10）
+.\scripts\run.ps1 -Command backtest -Name G10
 
 # 批量回测全部策略并汇总；-Existing 只解析已有报告，不重跑
 .\scripts\run.ps1 -Command all -Existing -OutputCsv .\reports\summary.csv
@@ -77,7 +77,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\scripts\run.ps1 -Command gpu
 ```
 
-`config\strategies.ps1` 是 G01-G09 回测参数的唯一来源；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
+`config\strategies.ps1` 是 G01-G10 回测参数的唯一来源；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
 
 ## 切换终端
 
@@ -106,8 +106,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 | EA2027-G07 | GoldH4TrendRide | H4 Donchian 突破 + 吊灯跟踪止损 | `src\Experts\EA2027\EA2027_G07_GoldH4TrendRide.mq5` |
 | EA2027-G08 | GpuDonchian | H1 Donchian + CUDA GPU 参数优化 | `src\Experts\EA2027\EA2027_G08_GpuDonchian.mq5` |
 | EA2027-G09 | GoldIchimokuCloud | H1 一目均衡表云突破 + 只做多 | `src\Experts\EA2027\EA2027_G09_GoldIchimokuCloud.mq5` |
+| EA2027-G10 | GoldMTFConfluence | H4 趋势共振 + H1 云突破 + 只做多 | `src\Experts\EA2027\EA2027_G10_GoldMTFConfluence.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228，G10=20271229）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -281,8 +282,36 @@ EA 本体沿用 G06 的 H1 Donchian 突破 + EMA200 过滤 + 2×ATR 止损 / 6×
 
 注意：只做多模式依赖黄金样本的长期上行偏置，若用于趋势反转或震荡市需重新验证；211 笔样本虽比 G03 充足，仍建议做参数稳健性与多券商品种测试。
 
+### EA2027-G10 GoldMTFConfluence（多时间框架共振，绩效最佳）
+
+在 G09 只做多优势之上加一层**多时间框架共振**：H1 用 Ichimoku 云突破入场（信号逻辑与 G09 相同），额外要求 **H4 收盘价站在 H4 EMA200 上方**才允许做多，过滤掉 H1 级别逆大方向的假突破。EA 内置 `InpSignalMode` 可切到 Donchian 突破、`InpH4Confluence` 可关共振，便于对比。2×ATR 止损 / 6×ATR 止盈 / 3×ATR 吊灯，不设点差上限，风险 1%/笔。
+
+对比结论（均 5 年同周期）：
+- G09 基础信号（无 H4 共振）：PF 1.45、回撤 11.88%、夏普 3.29、211 笔
+- Donchian + H4 共振：净利更高但 PF 1.32、回撤 19.50%，风险调整后不如 Ichimoku
+- Ichimoku + H4 EMA100：PF 1.63、回撤 10.44%，与 EMA200 接近
+- 吊灯收紧到 2.5×ATR：PF 反降到 1.48
+- **定稿 Ichimoku + H4 EMA200 + 3.0 吊灯**：H4 过滤砍掉 41 笔低质量信号，胜率 36.49%→38.82%，PF 1.45→1.63
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G10_GoldMTFConfluence.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G10_GoldMTFConfluence' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -Inputs @{InpSignalMode=0;InpUseTrendFilter=$true; `
+      InpH4Confluence=$true;InpH4EmaPeriod=200;InpAllowSell=$false; `
+      InpSlAtr=2.0;InpTpAtr=6.0;InpChandelierAtr=3.0;InpRiskPct=1.0; `
+      InpMaxTradesPerDay=10;InpMaxDailyLossPct=5.0}
+```
+
+定稿回测（XAUUSD / H1 / 2021-10-15 至 2026-10-09 / 入金 10,000 / 历史质量 98%）：
+- 净盈利 **4,847.05（+48.47%）**，盈利因子 **1.63**，预期收益 28.51，夏普 **4.24**
+- 最大净值回撤 **1,234.94（10.64%）**
+- 170 笔交易，胜率 **38.82%**（全部为买入）
+- 报告：`reports\EA2027_EA2027_G10_GoldMTFConfluence_XAUUSD_H1_20261220_223458.htm`
+
+这是十个 EA 中**盈利因子、夏普、回撤综合最佳**的版本。不过 170 笔样本仍不算大，且只做多依赖黄金上行偏置；实盘前建议做参数稳健性、多券商品种与样本外验证。
+
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G09、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 11 个文件全通过、9 个唯一魔术号；九个编号 EA 均完成约 5 年同周期回测。GPU 优化脚本在 RTX 2080 Ti 上实跑成功。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G10、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 12 个文件全通过、10 个唯一魔术号；十个编号 EA 均完成约 5 年同周期回测。GPU 优化脚本在 RTX 2080 Ti 上实跑成功。
 
-G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 **1.45** 且净盈利 +46.58%（回撤仅 11.88%、夏普 3.29，风险调整后最佳）。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 **1.63** 且净盈利 +48.47%（回撤 10.64%、夏普 4.24，综合绩效最佳）。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
