@@ -61,31 +61,51 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 - 编译成功会在源码同目录生成 `.ex5`；编译日志在 `logs\compile_<名称>.log`。
 - 回测报告自动从终端数据目录复制到 `reports\`，临时 ini 保留在 `work\`。
 
-## 黄金 EA：GoldTrendPullbackEA
+## 黄金 EA 编号体系
 
-策略逻辑：H1 用 EMA50/EMA200 + ADX(14) 判定趋势方向与强度；M15 等待价格回踩 EMA20 并收出反向信号 K 线入场；ATR(14) 计算止损止盈；支持移动止损、保本、点差过滤、交易时段过滤、每日最大亏损与每日最大笔数限制。
+| 编号 | 名称 | 策略 | 源文件 |
+|------|------|------|--------|
+| EA2027-G01 | GoldTrendPullback | H1 趋势 + M15 回调入场 | `src\Experts\EA2027\EA2027_G01_GoldTrendPullback.mq5` |
+| EA2027-G02 | GoldSessionBreakout | 亚洲区间突破 + H1 趋势过滤 | `src\Experts\EA2027\EA2027_G02_GoldSessionBreakout.mq5` |
+
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221）。
+
+### EA2027-G01 GoldTrendPullback
+
+H1 用 EMA50/EMA200 + ADX(14) 判定趋势方向与强度；M15 等待价格回踩 EMA20 并收出反向信号 K 线入场；ATR(14) 计算止损止盈；支持移动止损、保本、点差过滤、交易时段过滤、每日最大亏损与笔数限制。
 
 ```powershell
-# 编译
-.\scripts\compile.ps1 -File GoldTrendPullbackEA.mq5
-
-# 回测（先生成配置，再正式运行）
-.\scripts\backtest.ps1 -Expert 'EA2027\GoldTrendPullbackEA' -Symbol XAUUSD -Period M15 `
-    -From 2025.01.01 -To 2025.12.31 -Inputs @{InpRiskPct=0.5;InpMaxSpreadPoints=250} -DryRun
-.\scripts\backtest.ps1 -Expert 'EA2027\GoldTrendPullbackEA' -Symbol XAUUSD -Period M15 `
-    -From 2025.01.01 -To 2025.12.31 -Inputs @{InpRiskPct=0.5;InpMaxSpreadPoints=250}
+.\scripts\compile.ps1 -File EA2027_G01_GoldTrendPullback.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G01_GoldTrendPullback' -Symbol XAUUSD -Period M15 `
+    -From 2021.10.15 -To 2026.10.09 -Inputs @{InpRiskPct=0.5;InpMaxSpreadPoints=250}
 ```
 
-适用品种：`XAUUSD` 及含 `XAU` / `GOLD` 的券商变体（由 `InpSymbolWhitelist` 控制）。默认交易时段 7:00–21:00（券商时间），可按需关闭。
+长周期回测（XAUUSD / M15 / 2021-10-15 至 2026-10-09 / 入金 10,000 / 历史质量 98%）：
+- 净盈利 **3,795.30（+37.95%）**，盈利因子 **1.08**，预期收益 1.95
+- 最大净值回撤 **1,420.96（12.69%）**，夏普 1.23
+- 交易 1,948 笔，胜率 **53.49%**（买入 1,356 / 卖出 592）
+- 报告：`reports\EA2027_EA2027_G01_GoldTrendPullback_XAUUSD_M15_20261220_201627.htm`
+
+早期 2025Q1 冒烟报告仍保留：`reports\EA2027_GoldTrendPullbackEA_XAUUSD_M15_20261220_200415.htm`。
+
+### EA2027-G02 GoldSessionBreakout
+
+与 G01 互补的突破型策略：计算亚洲时段（默认券商时间 0:00–7:00）的 M15 高低点区间；在突破时段（7:00–20:00）出现带缓冲的首次突破时入场；H1 EMA200 过滤逆势信号；ATR 最小波动阈值过滤死盘；同样的保本/移动止损/点差/每日限额风控。
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G02_GoldSessionBreakout.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G02_GoldSessionBreakout' -Symbol XAUUSD -Period M15 `
+    -From 2021.10.15 -To 2026.10.09 -Inputs @{InpRiskPct=0.5;InpMaxSpreadPoints=250}
+```
+
+同周期回测（XAUUSD / M15 / 2021-10-15 至 2026-10-09 / 入金 10,000 / 历史质量 98%）：
+- 净盈利 **1,430.16（+14.30%）**，盈利因子 **1.05**，预期收益 1.00
+- 最大净值回撤 **1,936.63（17.78%）**，夏普 0.68
+- 交易 1,436 笔，胜率 **51.81%**（买入 957 / 卖出 479）
+- 报告：`reports\EA2027_EA2027_G02_GoldSessionBreakout_XAUUSD_M15_20261220_201740.htm`
 
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；模板 EA、SmokeEA 与 GoldTrendPullbackEA 编译成功（0 errors, 0 warnings）。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01、G02、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；G01 与 G02 均完成约 5 年同周期回测。
 
-GoldTrendPullbackEA 冒烟回测（XAUUSD / M15 / 2025-01-01 至 2025-03-31 / 初始入金 10,000 / 历史质量 98%）：
-- 净盈利 **498.54**（+4.99%），盈利因子 **1.31**，预期收益 4.15
-- 最大净值回撤 **453.33（4.26%）**，夏普比率 4.47
-- 交易 120 笔，胜率 66.67%（买入 115 / 卖出 5）
-- 报告：`reports\EA2027_GoldTrendPullbackEA_XAUUSD_M15_20261220_200415.htm`
-
-该结果仅用于验证 EA 可运行，未做参数优化；样本内买入占比明显偏高，实盘前建议做更长周期与不同券商品种的稳健性测试。
+两个 EA 均为默认参数、未做优化。G01 盈利因子 1.08、G02 盈利因子 1.05，策略边际都偏薄，且 G02 回撤达 17.78%。实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
