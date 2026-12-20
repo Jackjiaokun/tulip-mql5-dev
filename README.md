@@ -80,4 +80,12 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；模板 EA、SmokeEA 与 GoldTrendPullbackEA 编译成功（0 errors, 0 warnings）；回测配置生成正常。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；模板 EA、SmokeEA 与 GoldTrendPullbackEA 编译成功（0 errors, 0 warnings）。
+
+GoldTrendPullbackEA 冒烟回测（XAUUSD / M15 / 2025-01-01 至 2025-03-31 / 初始入金 10,000 / 历史质量 98%）：
+- 净盈利 **498.54**（+4.99%），盈利因子 **1.31**，预期收益 4.15
+- 最大净值回撤 **453.33（4.26%）**，夏普比率 4.47
+- 交易 120 笔，胜率 66.67%（买入 115 / 卖出 5）
+- 报告：`reports\EA2027_GoldTrendPullbackEA_XAUUSD_M15_20261220_200415.htm`
+
+该结果仅用于验证 EA 可运行，未做参数优化；样本内买入占比明显偏高，实盘前建议做更长周期与不同券商品种的稳健性测试。
