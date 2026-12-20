@@ -1,0 +1,2 @@
+donchian,sl_atr,tp_atr,chandelier_atr,gpu_sharpe,source
+15,2.0,6.0,3.0,1.721,cuda_torch_xauusd_h1

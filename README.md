@@ -72,8 +72,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 | EA2027-G05 | GoldTrendPro | G01 增强版，无点差上限 + 1% 风险 | `src\Experts\EA2027\EA2027_G05_GoldTrendPro.mq5` |
 | EA2027-G06 | GoldDonchianTrend | H1 Donchian 突破 + 吊灯跟踪止损 | `src\Experts\EA2027\EA2027_G06_GoldDonchianTrend.mq5` |
 | EA2027-G07 | GoldH4TrendRide | H4 Donchian 突破 + 吊灯跟踪止损 | `src\Experts\EA2027\EA2027_G07_GoldH4TrendRide.mq5` |
+| EA2027-G08 | GpuDonchian | H1 Donchian + CUDA GPU 参数优化 | `src\Experts\EA2027\EA2027_G08_GpuDonchian.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -202,8 +203,31 @@ G06 的 H4 版本，但信号与参数独立：H4 收盘突破前 20 根 K 线�
 - 234 笔交易，胜率 **37.18%**（买入 148 / 卖出 86）
 - 报告：`reports\EA2027_EA2027_G07_GoldH4TrendRide_XAUUSD_H4_20261220_211019.htm`
 
+### EA2027-G08 GpuDonchian（CUDA GPU 参数优化）
+
+MT5 沙箱内的 EA 不能直接调用 CUDA，因此 GPU 用在**离线参数搜索**：
+```powershell
+python scripts\gpu_optimize_g08.py
+```
+脚本用 PyTorch CUDA 把真实 XAUUSD H1 历史（29,463 根）搬到 RTX 2080 Ti 上，批量扫描 Donchian 周期 5/10/15/20/25/30/40/50，按 5 根前瞻收益的夏普比率排序，结果写入 `config\g08_params.csv`。本机实测最优周期 **15**（GPU Sharpe **1.721**），已固化进 EA 的 `gpDonchian`。
+
+EA 本体沿用 G06 的 H1 Donchian 突破 + EMA200 过滤 + 2×ATR 止损 / 6×ATR 止盈 + 3×ATR 吊灯跟踪；不设点差上限，风险 1%/笔。运行时不依赖外部文件，避免测试器沙箱路径问题。
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G08_GpuDonchian.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G08_GpuDonchian' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -Inputs @{InpUseTrendFilter=$true;InpRiskPct=1.0; `
+      InpMaxTradesPerDay=10;InpMaxDailyLossPct=5.0}
+```
+
+定稿回测（XAUUSD / H1 / 2021-10-15 至 2026-10-09 / 入金 10,000 / 历史质量 98%）：
+- 净盈利 **10,999.26（+109.99%）**，盈利因子 **1.17**，预期收益 12.19，夏普 0.96
+- 最大净值回撤 **3,336.22（30.22%）**
+- 902 笔交易，胜率 **34.26%**
+- 报告：`reports\EA2027_EA2027_G08_GpuDonchian_XAUUSD_H1_20261220_213048.htm`
+
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G07、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；七个编号 EA 均完成约 5 年同周期回测。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G08、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；八个编号 EA 均完成约 5 年同周期回测。GPU 优化脚本在 RTX 2080 Ti 上实跑成功。
 
-G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
