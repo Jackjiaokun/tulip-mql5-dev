@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'new-indicator', 'compile-indicator', 'lint-indicator')]
+    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'onnx-train', 'new-indicator', 'compile-indicator', 'lint-indicator')]
     [string]$Command,
     [string]$Name,
     [string]$Title,
@@ -67,5 +67,8 @@ switch ($Command) {
     }
     'gpu' {
         python (Join-Path $root 'scripts\gpu_optimize_g08.py')
+    }
+    'onnx-train' {
+        python (Join-Path $root 'scripts\onnx_train.py')
     }
 }

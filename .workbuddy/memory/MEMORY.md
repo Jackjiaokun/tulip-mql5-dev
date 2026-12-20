@@ -21,3 +21,4 @@
 - 指标要用 CUDA：走"离线 GPU 寻优（scripts/gpu_optimize_i03.py / i04.py）→ 写 config/i0x_params.csv + src/Include/EA2027/I0xWeights.mqh → 指标 `#include` 编译固化"，指标运行时不读文件；重跑 GPU 脚本后必须重新编译指标。MQL5 本身没有 CUDA（仅 OpenCL），不要试图在指标里直接调 CUDA。sync.ps1 已同步 i03/i04_params.csv 到终端/Common/Files/回测代理。
 - MQL5 没有 `MathTanH` 依赖时可用自实现 `TanhFast()`（±10 截断 + exp）；滚动 ATR 必须先存 TR 数组再滑动求和，避免 `close[i-15]` 在 i=14 越界。
 - I05 VolumeProfile 属于成交量分布类指标，不用 GPU：用 tick volume 代理流动性（XAUUSD 无真实交易所量），按已收 K 线滚动分箱算 POC/VAH/VAL，信号分"接受突破"与"拒绝反转"两种模式；`ArraySetAsSeries(tick_volume,false)` 后才能按时间正序索引。
+- I06 神经指标：`scripts/train_i06.py` 用 CUDA 训练 10-8-1 MLP → 导出 MQL5 static const 数组到 `src/Include/EA2027/I06Model.mqh` → 指标本地前向推理。训练标签要用价格单位收益除以 ATR，不能用相对收益除绝对 ATR；小网络+正则+短训练才不过拟合。指标内 H4 方向用 `FindLastLe` 对齐，ADX 用 iADX 句柄。当前样本外边缘很弱，仅研究用途。

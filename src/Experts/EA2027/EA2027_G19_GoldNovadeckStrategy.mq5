@@ -105,7 +105,6 @@ int hSar = INVALID_HANDLE;
 int hWpr = INVALID_HANDLE;
 int hFastEma = INVALID_HANDLE;
 int hSlowEma = INVALID_HANDLE;
-int hRoc = INVALID_HANDLE;
 int hDeM = INVALID_HANDLE;
 int hMomentum = INVALID_HANDLE;
 int hH4Ema = INVALID_HANDLE;
@@ -145,7 +144,7 @@ int OnInit()
    if(InpAdxPeriod <= 0 || InpStochK <= 0 || InpStochD <= 0 || InpStochSlow <= 0 ||
       InpCciPeriod <= 0 || InpSarStep <= 0.0 || InpSarMaximum <= InpSarStep ||
       InpWprPeriod <= 0 || InpFastEma <= 0 || InpSlowEma <= 0 || InpFastEma >= InpSlowEma ||
-      InpRocPeriod <= 0 || InpDeMPeriod <= 0 || InpMomentumPeriod <= 0 ||
+      InpRocPeriod <= 1 || InpDeMPeriod <= 0 || InpMomentumPeriod <= 0 ||
       InpAtrPeriod <= 0 || InpChandelierLookback < 1 || InpH4EmaPeriod <= 0 ||
       InpSlAtr <= 0.0 || InpTpAtr <= 0.0)
    {
@@ -164,14 +163,13 @@ int OnInit()
    hWpr      = iWPR(_Symbol, PERIOD_H1, InpWprPeriod);
    hFastEma  = iMA(_Symbol, PERIOD_H1, InpFastEma, 0, MODE_EMA, PRICE_CLOSE);
    hSlowEma  = iMA(_Symbol, PERIOD_H1, InpSlowEma, 0, MODE_EMA, PRICE_CLOSE);
-   hRoc      = iROC(_Symbol, PERIOD_H1, InpRocPeriod, PRICE_CLOSE);
    hDeM      = iDeMarker(_Symbol, PERIOD_H1, InpDeMPeriod);
    hMomentum = iMomentum(_Symbol, PERIOD_H1, InpMomentumPeriod, PRICE_CLOSE);
 
    if(hAtr == INVALID_HANDLE || hH4Ema == INVALID_HANDLE || hAdx == INVALID_HANDLE ||
       hStoch == INVALID_HANDLE || hCci == INVALID_HANDLE || hSar == INVALID_HANDLE ||
       hWpr == INVALID_HANDLE || hFastEma == INVALID_HANDLE || hSlowEma == INVALID_HANDLE ||
-      hRoc == INVALID_HANDLE || hDeM == INVALID_HANDLE || hMomentum == INVALID_HANDLE)
+      hDeM == INVALID_HANDLE || hMomentum == INVALID_HANDLE)
    {
       Print("G19: failed to create indicator handles");
       return INIT_FAILED;
@@ -186,7 +184,7 @@ int OnInit()
 void OnDeinit(const int reason)
 {
    int handles[] = { hAdx, hStoch, hCci, hSar, hWpr, hFastEma, hSlowEma,
-                     hRoc, hDeM, hMomentum, hH4Ema, hAtr };
+                     hDeM, hMomentum, hH4Ema, hAtr };
    for(int i = 0; i < ArraySize(handles); i++)
       if(handles[i] != INVALID_HANDLE) IndicatorRelease(handles[i]);
 }
@@ -316,10 +314,12 @@ bool AdxSignal(bool &buy, bool &sell)
 {
    buy=false; sell=false;
    if(!InpEnableAdx) return false;
-   double adx[1], pd[1], md[1];
-   if(CopyBuffer(hAdx,0,1,1,adx)!=1 || CopyBuffer(hAdx,1,1,1,pd)!=1 || CopyBuffer(hAdx,2,1,1,md)!=1) return false;
+   // Event-based: +DI/-DI cross with ADX confirming a trend is present.
+   double adx[1], pd[2], md[2];
+   if(CopyBuffer(hAdx,0,1,1,adx)!=1 || CopyBuffer(hAdx,1,1,2,pd)!=2 || CopyBuffer(hAdx,2,1,2,md)!=2) return false;
    if(adx[0] < InpAdxMinLevel) return false;
-   buy=(pd[0]>md[0]); sell=(pd[0]<md[0]);
+   buy=(pd[1]<=md[1] && pd[0]>md[0]);   // +DI crosses above -DI
+   sell=(pd[1]>=md[1] && pd[0]<md[0]);  // -DI crosses above +DI
    return (buy||sell);
 }
 
@@ -351,10 +351,12 @@ bool SarSignal(bool &buy, bool &sell)
 {
    buy=false; sell=false;
    if(!InpEnableSar) return false;
-   double s[1];
-   if(CopyBuffer(hSar,0,1,1,s)!=1) return false;
-   double c=iClose(_Symbol,PERIOD_H1,1);
-   buy=(c>s[0]); sell=(c<s[0]);
+   // Event-based: SAR flips from above price to below (or vice versa) on closed bars.
+   double s[2];
+   if(CopyBuffer(hSar,0,1,2,s)!=2) return false;
+   double c1=iClose(_Symbol,PERIOD_H1,1), c2=iClose(_Symbol,PERIOD_H1,2);
+   buy=(c2<s[1] && c1>s[0]);    // flipped bullish
+   sell=(c2>s[1] && c1<s[0]);   // flipped bearish
    return (buy||sell);
 }
 
@@ -385,10 +387,14 @@ bool RocSignal(bool &buy, bool &sell)
 {
    buy=false; sell=false;
    if(!InpEnableRoc) return false;
-   double r[2];
-   if(CopyBuffer(hRoc,0,1,2,r)!=2) return false;
-   buy=(r[1]<=0.0 && r[0]>0.0);     // momentum flips positive
-   sell=(r[1]>=0.0 && r[0]<0.0);
+   // Rate of change computed from close prices (no built-in iROC in MQL5).
+   double c1=iClose(_Symbol,PERIOD_H1,1), p1=iClose(_Symbol,PERIOD_H1,1+InpRocPeriod);
+   double c2=iClose(_Symbol,PERIOD_H1,2), p2=iClose(_Symbol,PERIOD_H1,2+InpRocPeriod);
+   if(p1<=0.0 || p2<=0.0) return false;
+   double r1=(c1-p1)/p1;  // ROC at bar 1
+   double r2=(c2-p2)/p2;  // ROC at bar 2
+   buy=(r2<=0.0 && r1>0.0);     // momentum flips positive
+   sell=(r2>=0.0 && r1<0.0);
    return (buy||sell);
 }
 

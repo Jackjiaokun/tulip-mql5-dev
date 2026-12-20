@@ -14,7 +14,7 @@
 D:\2027ea
 ├─ assets\brand\               郁金香金融科技商业标识（SVG：完整标识 / 单独图标）
 ├─ config\env.ps1              终端映射与当前终端（切换终端只改这里）
-├─ config\strategies.ps1       G01-G18 标准回测参数注册表
+├─ config\strategies.ps1       G01-G19 / N01 标准回测参数注册表
 ├─ config\indicators.ps1       EA2027-Ixx 自定义指标编号注册表
 ├─ config\backtest.ini.template 回测配置模板
 ├─ config\g08_params.csv       CUDA GPU 优化输出参数（G08）
@@ -23,6 +23,9 @@ D:\2027ea
 ├─ config\g17_params.csv       GPU 逐笔序列+权益曲线绩效评分输出参数（G17）
 ├─ config\i03_params.csv       CUDA GPU 指标 I03 寻优输出参数
 ├─ config\i04_params.csv       CUDA GPU 指标 I04 权重寻优输出
+├─ config\i06_params.csv       CUDA GPU 指标 I06 神经网络训练输出
+├─ config\onnx.json            ONNX 演示模型元数据
+├─ models\EA2027_N01.onnx      MQL5 原生 ONNX 推理演示模型
 ├─ scripts\
 │   ├─ env-check.ps1           环境自检
 │   ├─ new-ea.ps1              从模板创建新 EA
@@ -39,13 +42,15 @@ D:\2027ea
 │   ├─ gpu_optimize_g16.py     GPU 4D张量并行 + CPU walk-forward 全算力优化
 │   ├─ gpu_optimize_g17.py     GPU 逐笔序列张量 + CPU 权益曲线绩效评分（含回撤）
 │   ├─ gpu_optimize_i03.py     PyTorch CUDA 指标 Z-Score 参数寻优
-│   └─ gpu_optimize_i04.py     PyTorch CUDA 指标四因子权重寻优
+│   ├─ gpu_optimize_i04.py     PyTorch CUDA 指标四因子权重寻优
+│   ├─ train_i06.py            PyTorch CUDA 训练 MLP 并导出 MQL5 权重
+│   └─ onnx_train.py           训练并导出 ONNX 演示模型
 ├─ src\Experts\EA2027\         EA 源码（.mq5）
-├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params / I04Weights）
-├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I05）
+├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params / I04Weights / I06Model / OnnxModel）
+├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I06）
 ├─ src\Scripts\EA2027\         自定义脚本（IndicatorProbe 指标数据导出探针）
 ├─ reports\                    回测报告
-├─ reports\summary.csv         回测指标汇总（G01-G10；G11-G18 按要求不生成报告）
+├─ reports\summary.csv         回测指标汇总（G01-G10；G11-G19 按要求不生成报告）
 ├─ logs\                       编译日志
 └─ work\                       临时配置/草稿
 ```
@@ -153,6 +158,7 @@ InpBars          = 500
 | EA2027-I03 | GpuZScoreBands | EMA ± Z 动态带，均值回归/趋势双模式；参数由 CUDA 离线寻优并编译进指标 | `src\Indicators\EA2027\EA2027_I03_GpuZScoreBands.mq5` |
 | EA2027-I04 | GpuMultiFactor | 趋势/动量/结构/回归四因子融合振荡器；CUDA 批量搜索权重与阈值 | `src\Indicators\EA2027\EA2027_I04_GpuMultiFactor.mq5` |
 | EA2027-I05 | VolumeProfile | 滚动成交量分布 POC/VAH/VAL + 价值区突破/拒绝信号（纯 MQL5，无 GPU） | `src\Indicators\EA2027\EA2027_I05_VolumeProfile.mq5` |
+| EA2027-I06 | GpuNeuralSignal | CUDA 训练的 10-8-1 MLP 在终端本地推理，预测未来 20 根 ATR 归一化收益 | `src\Indicators\EA2027\EA2027_I06_GpuNeuralSignal.mq5` |
 
 ### GPU 参与指标参数选择（EA2027-I03）
 
@@ -177,6 +183,15 @@ GPU 上一次性计算四因子矩阵 `[n,4]` 与权重矩阵 `[4,261]` 的乘�
 > 说明：MT5/MQL5 本身没有 CUDA 接口（MQL5 只支持 OpenCL），所以"指标用 CUDA"一律走上述**离线 GPU 寻优 → 编译固化**链路；指标运行时完全自包含，不依赖外部 CSV。
 
 I05 是全新类别：**成交量分布（Volume Profile）**，不需要 GPU。它用 tick volume 做流动性代理，在最近 N 根已收 K 线的价格区间上分箱累计成交量，求 POC（成交量最大价格）与 70% 价值区 VAH/VAL；支持两种信号模式——接受（收盘突破 VAH/VAL，顺势）与拒绝（插针后收回，反转），也可叠加 POC 穿越信号。XAUUSD 没有真实交易所成交量，tick volume 只是代理，实盘前应结合点差/流动性验证。
+
+I06 是另一种全新技术：**神经网络推理下放到终端**。`scripts/train_i06.py` 用 PyTorch CUDA 在 RTX 2080 Ti 上训练 10-8-1 MLP（10 个特征：EMA/ATR 归一化价格、ROC、波动率、市场结构、tick 量、H4 EMA200 方向、ADX），目标是未来 20 根收益的 ATR 归一化 tanh 值；训练/测试按时间 80/20 切分，阈值只用训练集选。权重导出为 `src\Include\EA2027\I06Model.mqh` 中的 MQL5 静态数组，指标在终端本地做前向推理，不读文件也不调 CUDA。
+
+```powershell
+python scripts\train_i06.py     # CUDA 训练并导出 MQL5 权重头文件
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I06_GpuNeuralSignal
+```
+
+本次实测（10-8-1，阈值 0.13）：样本外相关性 **0.0945**、方向准确率 **52.95%**、夏普 **0.0646**、PF **1.174**、114 笔。**信号边缘很弱，仅作研究用途**，不建议直接实盘；重跑训练后需重新编译指标。
 
 ## 切换终端
 
@@ -676,4 +691,4 @@ G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 �
 - 项目名称：**郁金香MQL5开发**；品牌主体：**郁金香金融科技（Tulip FinTech）**。
 - `assets/brand/tulip-fintech-logo.svg` 与 `assets/brand/tulip-fintech-icon.svg` 为本项目商业标识，其著作权及商标权益归郁金香金融科技所有；未经书面许可，不得用于商业宣传、二次分发或暗示背书。
 - 仓库内的 EA、技术指标与脚本仅用于研究与开发。历史回测结果不代表未来收益，不构成投资建议；实盘前请自行完成样本外验证、真实点差滑点测试与风险评估。
-- 实验性模块（未登记、未接入指标）：`scripts/train_i06.py` / `config/i06_params.csv` / `src/Include/EA2027/I06Model.mqh` 为 8-16-1 神经网络权重导出试验，测试 PF 0.92、夏普 -0.04，当前不作为可用交易信号。
+- 研究性模块：`scripts/train_i06.py` / `config/i06_params.csv` / `src/Include/EA2027/I06Model.mqh` 与 `EA2027_I06_GpuNeuralSignal` 为 CUDA 训练的 10-8-1 MLP 终端推理试验（样本外 PF 1.174、夏普 0.0646，边缘很弱）；`EA2027_N01_OnnxSignal` 与 `models/EA2027_N01.onnx` 为 MQL5 原生 ONNX 推理环境演示；`EA2027_G19_GoldNovadeckStrategy` 已登记回测参数但绩效待验证。以上均不作为已验证的实盘信号。

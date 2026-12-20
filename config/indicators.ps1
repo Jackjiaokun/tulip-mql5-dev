@@ -14,6 +14,7 @@ $Indicators = @(
     @{ Serial = 'EA2027-I03'; Name = 'EA2027_I03_GpuZScoreBands'; Title = 'GPU Z-Score Bands'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
     @{ Serial = 'EA2027-I04'; Name = 'EA2027_I04_GpuMultiFactor'; Title = 'GPU MultiFactor Confluence'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
     @{ Serial = 'EA2027-I05'; Name = 'EA2027_I05_VolumeProfile'; Title = 'Volume Profile Navigator'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I06'; Name = 'EA2027_I06_GpuNeuralSignal'; Title = 'GPU Neural Signal'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
 )
 
 function Get-IndicatorSerialNumber {

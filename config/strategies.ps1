@@ -261,5 +261,42 @@ $Strategies = @(
             InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 3.0
             InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G19'
+        Expert = 'EA2027\EA2027_G19_GoldNovadeckStrategy'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # 9 sub-strategies + Ratchet Runner exit (early BE + chandelier trailing).
+        # Target: high win rate AND high return. Tuned metrics filled after backtest.
+        Inputs = @{
+            InpMinVotes = 2; InpH4Direction = $true; InpUseM15Confirm = $true
+            InpUseBreakeven = $true; InpBreakevenAtr = 0.15; InpBreakevenLock = 40
+            InpUsePartialLock = $true; InpLock2Atr = 1.0; InpLock2Points = 120
+            InpUseChandelier = $true; InpChandelierAtr = 2.0; InpChandelierLookback = 8
+            InpSlAtr = 2.0; InpTpAtr = 6.0
+            InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 3.0
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
+    },
+    @{
+        Name = 'N01'
+        Expert = 'EA2027\EA2027_N01_OnnxSignal'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX environment demo EA: native MQL5 OnnxRun inference of a
+        # PyTorch-exported 8-16-8-3 direction model. Not a production signal.
+        Inputs = @{
+            InpModelFile = 'EA2027_N01.onnx'; InpMinProb = 0.40
+            InpAllowLong = $true; InpAllowShort = $false
+            InpSlAtr = 2.0; InpTpAtr = 3.0
+            InpRiskPct = 1.0; InpMaxSpreadPoints = 0
+        }
     }
 )
