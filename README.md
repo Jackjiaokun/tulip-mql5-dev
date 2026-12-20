@@ -71,8 +71,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 | EA2027-G04 | GoldMomentumScalp | M5 动量剥头皮，高频 + 大手数 | `src\Experts\EA2027\EA2027_G04_GoldMomentumScalp.mq5` |
 | EA2027-G05 | GoldTrendPro | G01 增强版，无点差上限 + 1% 风险 | `src\Experts\EA2027\EA2027_G05_GoldTrendPro.mq5` |
 | EA2027-G06 | GoldDonchianTrend | H1 Donchian 突破 + 吊灯跟踪止损 | `src\Experts\EA2027\EA2027_G06_GoldDonchianTrend.mq5` |
+| EA2027-G07 | GoldH4TrendRide | H4 Donchian 突破 + 吊灯跟踪止损 | `src\Experts\EA2027\EA2027_G07_GoldH4TrendRide.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -183,8 +184,26 @@ H1 用 EMA50/EMA200 + ADX(14) 判定趋势方向与强度；M15 等待价格回�
 - 811 笔交易，胜率 **33.54%**（低胜率靠大盈亏比取胜，典型趋势跟随特征）
 - 报告：`reports\EA2027_EA2027_G06_GoldDonchianTrend_XAUUSD_H1_20261220_210455.htm`
 
+### EA2027-G07 GoldH4TrendRide
+
+G06 的 H4 版本，但信号与参数独立：H4 收盘突破前 20 根 K 线高低点入场，H4 EMA200 过滤逆势；初始止损 2×ATR、止盈 6×ATR，3×ATR 吊灯跟踪；不设点差上限，风险 1%/笔。实测 H4 均线金叉/死叉在黄金上无优势（PF 仅 0.09），已改为 Donchian 突破。
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G07_GoldH4TrendRide.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G07_GoldH4TrendRide' -Symbol XAUUSD -Period H4 `
+    -From 2021.10.15 -To 2026.10.09 -Inputs @{InpDonchianPeriod=20;InpUseTrendFilter=$true; `
+      InpSlAtr=2.0;InpTpAtr=6.0;InpChandelierAtr=3.0;InpRiskPct=1.0; `
+      InpMaxTradesPerDay=10;InpMaxDailyLossPct=5.0}
+```
+
+定稿回测（XAUUSD / H4 / 2021-10-15 至 2026-10-09 / 入金 10,000 / 历史质量 98%）：
+- 净盈利 **1,519.46（+15.19%）**，盈利因子 **1.12**，预期收益 6.49
+- 最大净值回撤 **1,679.12（16.56%）**，夏普 0.38
+- 234 笔交易，胜率 **37.18%**（买入 148 / 卖出 86）
+- 报告：`reports\EA2027_EA2027_G07_GoldH4TrendRide_XAUUSD_H4_20261220_211019.htm`
+
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G06、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；六个编号 EA 均完成约 5 年同周期回测。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G07、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；七个编号 EA 均完成约 5 年同周期回测。
 
-G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
