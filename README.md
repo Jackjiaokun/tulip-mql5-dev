@@ -67,8 +67,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 |------|------|------|--------|
 | EA2027-G01 | GoldTrendPullback | H1 趋势 + M15 回调入场 | `src\Experts\EA2027\EA2027_G01_GoldTrendPullback.mq5` |
 | EA2027-G02 | GoldSessionBreakout | 亚洲区间突破 + H1 趋势过滤 | `src\Experts\EA2027\EA2027_G02_GoldSessionBreakout.mq5` |
+| EA2027-G03 | GoldMeanReversion | H1 震荡过滤 + M15 布林/RSI 反转 | `src\Experts\EA2027\EA2027_G03_GoldMeanReversion.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -104,8 +105,24 @@ H1 用 EMA50/EMA200 + ADX(14) 判定趋势方向与强度；M15 等待价格回�
 - 交易 1,436 笔，胜率 **51.81%**（买入 957 / 卖出 479）
 - 报告：`reports\EA2027_EA2027_G02_GoldSessionBreakout_XAUUSD_M15_20261220_201740.htm`
 
+### EA2027-G03 GoldMeanReversion
+
+与前两个趋势/突破策略互补的均值回归型 EA：H1 ADX(14) < 20 时判定为震荡市才允许交易；M15 收盘跌破布林下轨且 RSI(14) < 30 并收阳时做多，突破上轨且 RSI > 70 并收阴时做空；止盈为布林中轨，止损为 1.5×ATR；默认只做保本不做移动止损，避免趋势段过早离场。
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G03_GoldMeanReversion.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G03_GoldMeanReversion' -Symbol XAUUSD -Period M15 `
+    -From 2021.10.15 -To 2026.10.09 -Inputs @{InpRiskPct=0.5;InpMaxSpreadPoints=250}
+```
+
+同周期回测（XAUUSD / M15 / 2021-10-15 至 2026-10-09 / 入金 10,000 / 历史质量 98%）：
+- 净盈利 **252.27（+2.52%）**，盈利因子 **1.23**，预期收益 6.82
+- 最大净值回撤 **508.49（4.73%）**，夏普 4.68
+- 仅 **37 笔**交易，胜率 43.24%（买入 9 / 卖出 28）
+- 报告：`reports\EA2027_EA2027_G03_GoldMeanReversion_XAUUSD_M15_20261220_202354.htm`
+
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01、G02、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；G01 与 G02 均完成约 5 年同周期回测。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01、G02、G03、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；三个编号 EA 均完成约 5 年同周期回测。
 
-两个 EA 均为默认参数、未做优化。G01 盈利因子 1.08、G02 盈利因子 1.05，策略边际都偏薄，且 G02 回撤达 17.78%。实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+三个 EA 均为默认参数、未做优化。G01 盈利因子 1.08、G02 盈利因子 1.05，策略边际都偏薄，且 G02 回撤达 17.78%；G03 盈利因子 1.23、回撤仅 4.73%，但 5 年只有 37 笔交易，样本量不足以支撑统计结论。实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
