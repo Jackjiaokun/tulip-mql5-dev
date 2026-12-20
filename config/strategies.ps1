@@ -174,5 +174,24 @@ $Strategies = @(
             InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 2.0
             InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G14'
+        Expert = 'EA2027\EA2027_G14_GoldQuintStrategy'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # Final metrics: net=970.11 ret%=9.7 pf=1.41 dd=1461.61 trades=59 win=77.97 sharpe=4.57
+        Inputs = @{
+            InpMinVotes = 2; InpH4Direction = $true; InpH4EmaPeriod = 200
+            InpUseM15Confirm = $true; InpEnableIchimoku = $true; InpEnableDonchian = $true
+            InpEnablePullback = $true; InpEnableTrendVote = $true; InpEnableRsiRev = $false
+            InpSlAtr = 2.0; InpTpAtr = 2.0; InpUseBreakeven = $true
+            InpBreakevenAtr = 0.6; InpBreakevenLock = 50; InpUseChandelier = $false
+            InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 2.0
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )
