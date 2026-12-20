@@ -333,6 +333,30 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G22'
+        Expert = 'EA2027\EA2027_G22_FibStructurePullback'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # BRAND-NEW swing-structure + Fibonacci retracement entry (not breakout).
+        # Waits for pullback to Fib 38.2/50/61.8% of last confirmed swing leg
+        # with reversal candle, in H1/H4 uptrend. Node-tuned FINAL (risk2.5):
+        #   +444.54% / PF1.95 / win28.71% / Sharpe4.08 / DD145% / 101 trades.
+        #   PF matches G21 (1.95) but win rate 2.1x and DD lower; performance gain.
+        # Edge = 2-wing fractals + reversal candle + tight tol0.2 (removing -> PF<1.2).
+        Inputs = @{
+            InpFractalWings = 2; InpSwingLookback = 120; InpUseStructureTrend = $true
+            InpFibLevel1 = 0.382; InpFibLevel2 = 0.5; InpFibLevel3 = 0.618
+            InpFibTolerance = 0.2; InpRequireReversalCandle = $true
+            InpUseTrendFilter = $true; InpH4TrendGate = $true
+            InpAtrPeriod = 14; InpSlAtr = 1.0; InpTpAtr = 5.5; InpUseChandelier = $false
+            InpAllowLong = $true; InpAllowShort = $false
+            InpRiskPct = 2.5; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 8.0
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'

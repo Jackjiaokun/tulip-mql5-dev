@@ -1,0 +1,83 @@
+<svg viewBox="0 0 680 560" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>EA2027-G22 全新技术架构与绩效</title>
+<desc>摆动结构加斐波那契回撤入场的流程图，以及关键参数扫描发现与定稿绩效</desc>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<style>
+.t{font-family:var(--font-sans);font-size:14px;fill:var(--foreground)}
+.ts{font-family:var(--font-sans);font-size:12px;fill:var(--muted-foreground)}
+.th{font-family:var(--font-sans);font-size:14px;font-weight:500;fill:var(--node-text)}
+.ttl{font-family:var(--font-sans);font-size:15px;font-weight:500;fill:var(--foreground)}
+.sec{font-family:var(--font-sans);font-size:13px;font-weight:500;fill:var(--foreground)}
+.arr{stroke:var(--muted-foreground);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:var(--card);--node-border:var(--viz-series-1);--node-text:var(--viz-series-1);--node-text-sub:var(--muted-foreground)}
+.c-teal{--node-bg:var(--card);--node-border:var(--viz-series-2);--node-text:var(--viz-series-2);--node-text-sub:var(--muted-foreground)}
+.c-amber{--node-bg:var(--card);--node-border:var(--viz-series-6);--node-text:var(--viz-series-6);--node-text-sub:var(--muted-foreground)}
+.c-gray{--node-bg:var(--card);--node-border:var(--viz-series-9);--node-text:var(--foreground);--node-text-sub:var(--muted-foreground)}
+.c-green{--node-bg:var(--card);--node-border:var(--viz-series-7);--node-text:var(--viz-series-7);--node-text-sub:var(--muted-foreground)}
+</style>
+</defs>
+
+<text class="ttl" x="40" y="28">G22 全新技术：结构回撤入场，而非突破追单</text>
+
+<text class="sec" x="40" y="60">为什么 G17/G20/G21 卡在高回撤？突破追单入场价差</text>
+
+<g class="c-blue">
+<rect x="40" y="72" width="255" height="56" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="167" y="92" text-anchor="middle" dominant-baseline="central">2 翼分形找摆动结构</text>
+<text class="ts" x="167" y="111" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">确认摆动低点 → 更高的摆动高点</text>
+</g>
+
+<g class="c-teal">
+<rect x="40" y="148" width="255" height="56" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="167" y="168" text-anchor="middle" dominant-baseline="central">斐波那契回撤位入场</text>
+<text class="ts" x="167" y="187" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">38.2 / 50 / 61.8% + 反转 K 线</text>
+</g>
+
+<g class="c-amber">
+<rect x="385" y="148" width="255" height="56" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="512" y="168" text-anchor="middle" dominant-baseline="central">高盈亏比出口</text>
+<text class="ts" x="512" y="187" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">SL 1.0 ATR / TP 5.5 ATR + 复利</text>
+</g>
+
+<line class="arr" x1="167" y1="128" x2="167" y2="148"/>
+<line class="arr" x1="295" y1="176" x2="385" y2="176"/>
+
+<g class="c-teal">
+<rect x="40" y="224" width="255" height="44" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="167" y="246" text-anchor="middle" dominant-baseline="central">H1 + H4 双趋势门</text>
+</g>
+<g class="c-gray">
+<rect x="385" y="224" width="255" height="44" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="512" y="246" text-anchor="middle" dominant-baseline="central">只做多 · 黄金空头负期望</text>
+</g>
+
+<text class="sec" x="40" y="304">Edge 来源：严格信号是核心，放松即崩</text>
+
+<g class="c-gray">
+<rect x="40" y="316" width="185" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="132" y="335" text-anchor="middle" dominant-baseline="central">分形翼 = 1</text>
+<text class="ts" x="132" y="353" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">PF 0.76 负期望</text>
+</g>
+<g class="c-gray">
+<rect x="247" y="316" width="186" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="340" y="335" text-anchor="middle" dominant-baseline="central">去反转 K 线</text>
+<text class="ts" x="340" y="353" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">PF 1.13 边缘消失</text>
+</g>
+<g class="c-green">
+<rect x="455" y="316" width="185" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="547" y="335" text-anchor="middle" dominant-baseline="central">2 翼 + 反转 + tol0.2</text>
+<text class="ts" x="547" y="353" text-anchor="middle" dominant-baseline="central" fill="var(--node-text-sub)">PF 1.95 定稿</text>
+</g>
+
+<text class="sec" x="40" y="402">定稿绩效（XAUUSD H1 五年，156 节点 Trial5 完整历史）</text>
+
+<rect x="40" y="414" width="600" height="72" rx="12" fill="var(--muted)" stroke="var(--border)" stroke-width="0.5"/>
+<text class="th" x="60" y="438" dominant-baseline="central">收益 +444.54%　　PF 1.95　　夏普 4.08</text>
+<text class="ts" x="60" y="462" dominant-baseline="central">胜率 28.71%（G21 的 2.1 倍）　回撤 145%　101 笔　risk 2.5</text>
+
+<text class="sec" x="40" y="518">对比：PF 持平 G21（1.95），胜率翻倍，回撤更低</text>
+<text class="ts" x="40" y="540">吊灯追踪变体：胜率 58% / 夏普 5.2 / 回撤仅 13%，但收益仅 +36%（高胜率陷阱）</text>
+</svg>
