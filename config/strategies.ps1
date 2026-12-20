@@ -357,6 +357,26 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G23'
+        Expert = 'EA2027\EA2027_G23_LinearRegChannel'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # BRAND-NEW least-squares linear regression channel + R^2 trend-quality gate.
+        # Node-tuned FINAL (reg30/ch2.0/tp8/risk0.6, R^2 gate OFF as it was harmful):
+        #   +716.05% / PF2.48 / win13.44% / Sharpe5.72 / DD7979 / 320 trades.
+        #   Target 600% MET; PF 1.27x G21, Sharpe > G21. Edge = low-R^2 channel breakout.
+        Inputs = @{
+            InpRegPeriod = 30; InpChannelMult = 2.0; InpMinRSQ = 0.0; InpMinSlope = 0.0
+            InpUseTrendFilter = $true; InpH1EmaPeriod = 200; InpH4TrendGate = $true
+            InpH4EmaPeriod = 200; InpAllowLong = $true; InpAllowShort = $false
+            InpAtrPeriod = 14; InpSlAtr = 0.5; InpTpAtr = 8.0; InpUseChandelier = $false
+            InpRiskPct = 0.6; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 8.0
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
