@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">郁金香金融科技标识</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102A43"/>
+      <stop offset="1" stop-color="#071522"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FFD778"/>
+      <stop offset="0.55" stop-color="#F2A93B"/>
+      <stop offset="1" stop-color="#D9712C"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4FD1C5"/>
+      <stop offset="1" stop-color="#1E9E9E"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="2.75" y="2.75" width="94.5" height="94.5" rx="21.5" fill="none" stroke="#E8A33D" stroke-opacity="0.55" stroke-width="1.5"/>
+  <path d="M50 18 C58 26 61 37 50 51 C39 37 42 26 50 18 Z" fill="url(#petal)"/>
+  <path d="M49 47 C36 47 25 40 26 28 C38 25 46 33 49 47 Z" fill="url(#petal)"/>
+  <path d="M51 47 C64 47 75 40 74 28 C62 25 54 33 51 47 Z" fill="url(#petal)" opacity="0.9"/>
+  <path d="M50 51 L50 83" stroke="#F2A93B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 72 C39 73 31 68 28 60 C39 58 47 63 50 72 Z" fill="url(#leaf)"/>
+  <path d="M50 76 C61 77 69 72 72 64 C61 62 53 67 50 76 Z" fill="url(#leaf)" opacity="0.82"/>
+  <circle cx="50" cy="51" r="2.2" fill="#FFF3D6"/>
+</svg>

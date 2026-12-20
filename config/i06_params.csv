@@ -1,0 +1,2 @@
+architecture,threshold,test_corr,test_accuracy,test_sharpe,test_pf,test_trades,source
+8-16-1,0.15,0.0323,0.515,-0.0365,0.9158,52,cuda_torch_mlp_xauusd_h1

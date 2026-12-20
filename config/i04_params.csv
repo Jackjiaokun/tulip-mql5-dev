@@ -1,0 +1,2 @@
+w_trend,w_momentum,w_structure,w_reversion,threshold,sharpe,pf,trades,source
+0.1269,0.1552,0.1805,0.5374,75.0,0.1571,1.5363,204,cuda_torch_multifactor_h1_xauusd

@@ -30,7 +30,8 @@ if ($m.Success) {
 }
 
 if ($Indicators | Where-Object { $_.Serial -eq $serial }) { throw "Serial already registered: $serial" }
-$fileName = "${serial}_${short}"
+$fileSerial = $serial.Replace('-', '_')
+$fileName = "${fileSerial}_${short}"
 $target = Join-Path $dir "$fileName.mq5"
 if (Test-Path -LiteralPath $target) { throw "Indicator already exists: $target" }
 

@@ -51,9 +51,9 @@ switch ($Command) {
     }
     'new-indicator' {
         if (-not $Name) { throw "-Name is required for new-indicator (e.g. RsiDivergence)" }
-        $args = @('-Name', $Name)
-        if ($Title) { $args += @('-Title', $Title) }
-        & (Join-Path $PSScriptRoot 'new-indicator.ps1') @args
+        $params = @{ Name = $Name }
+        if ($Title) { $params['Title'] = $Title }
+        & (Join-Path $PSScriptRoot 'new-indicator.ps1') @params
     }
     'compile-indicator' {
         if ($Name) {

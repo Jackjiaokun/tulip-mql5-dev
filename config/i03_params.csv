@@ -1,0 +1,2 @@
+basis_period,norm_period,threshold,mode,sharpe,pf,trades,source
+20,20,3.0,1,0.1168,1.3871,357,cuda_torch_zscore_h1_xauusd

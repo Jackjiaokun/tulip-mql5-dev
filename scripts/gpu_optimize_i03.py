@@ -1,0 +1,149 @@
+"""GPU/CUDA parameter search for EA2027-I03 Z-Score Bands.
+
+Scans EMA basis period, normalization period, Z threshold and trade mode
+over real XAUUSD H1 history. All rolling statistics, z-scores, forward
+returns and strategy ranking are computed on the GPU with PyTorch CUDA.
+
+Outputs:
+  config/i03_params.csv                 - full winner + metrics
+  src/Include/EA2027/I03Params.mqh      - compiled-in defaults for the indicator
+"""
+import csv
+import datetime
+import os
+
+import MetaTrader5 as mt5
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CSV_PATH = os.path.join(ROOT, "config", "i03_params.csv")
+MQH_PATH = os.path.join(ROOT, "src", "Include", "EA2027", "I03Params.mqh")
+TERMINAL = r"D:\MetaTrader 5 EXNESS\terminal64.exe"
+SYMBOL = "XAUUSD"
+START = datetime.datetime(2021, 10, 15)
+END = datetime.datetime(2026, 10, 9)
+FORWARD = 5
+
+BASIS_PERIODS = [20, 30, 50, 80, 100]
+NORM_PERIODS = [10, 14, 20, 30]
+THRESHOLDS = [1.5, 2.0, 2.5, 3.0]
+MODES = [0, 1]  # 0 = mean reversion, 1 = trend following
+
+if not torch.cuda.is_available():
+    raise RuntimeError("CUDA GPU required for I03 optimizer")
+dev = torch.device("cuda")
+print("GPU:", torch.cuda.get_device_name(0))
+torch.cuda.init()
+
+if not mt5.initialize(path=TERMINAL):
+    raise RuntimeError("MT5 initialize failed: %s" % (mt5.last_error(),))
+rates = mt5.copy_rates_range(SYMBOL, mt5.TIMEFRAME_H1, START, END)
+si = mt5.symbol_info(SYMBOL)
+point = float(si.point) if si is not None and si.point > 0 else 0.001
+mt5.shutdown()
+if rates is None or len(rates) < 5000:
+    raise RuntimeError("Not enough XAUUSD H1 history")
+
+close = np.ascontiguousarray([r["close"] for r in rates], dtype=np.float32)
+n = len(close)
+x = torch.tensor(close, dtype=torch.float32, device=dev)
+xx = x.view(1, 1, n)
+print("Bars on GPU:", n, "| point:", point)
+
+
+def ema_series(s, period):
+    a = 2.0 / (period + 1.0)
+    length = min(600, max(period * 6, 64))
+    k = torch.arange(length, dtype=torch.float32, device=dev)
+    k = k * np.log1p(-a)
+    k = torch.exp(k) * a
+    k = k.flip(0).view(1, 1, length)
+    y = F.conv1d(xx, k, padding=length - 1).view(-1)
+    return y[:n]
+
+
+def rolling_mean_std(s, period):
+    k = torch.ones(1, 1, period, dtype=torch.float32, device=dev) / period
+    m = F.conv1d(s.view(1, 1, n), k, padding=period - 1).view(-1)[:n]
+    m2 = F.conv1d((s * s).view(1, 1, n), k, padding=period - 1).view(-1)[:n]
+    var = torch.clamp(m2 - m * m, min=1e-8)
+    return m, torch.sqrt(var)
+
+
+fwd = torch.full((n,), float("nan"), dtype=torch.float32, device=dev)
+fwd[:n - FORWARD] = x[FORWARD:] / x[:n - FORWARD] - 1.0
+
+results = []
+for p in BASIS_PERIODS:
+    ema = ema_series(x, p)
+    for q in NORM_PERIODS:
+        _, sd = rolling_mean_std(x, q)
+        z = (x - ema) / sd
+        warm = max(p * 2, q * 3, 100)
+        idx = torch.arange(warm, n - FORWARD, device=dev)
+        zz = z[idx]
+        rr = fwd[idx]
+        valid = torch.isfinite(rr) & torch.isfinite(zz)
+        z_valid = zz[valid]
+        r_valid = rr[valid]
+        for th in THRESHOLDS:
+            long_sig = z_valid < -th
+            short_sig = z_valid > th
+            for mode in MODES:
+                if mode == 0:   # mean reversion
+                    take_long, take_short = long_sig, short_sig
+                else:           # trend following
+                    take_long, take_short = short_sig, long_sig
+                pos = torch.where(take_long, r_valid, torch.where(take_short, -r_valid, 0.0))
+                trade_mask = take_long | take_short
+                trades = int(trade_mask.sum())
+                if trades < 80:
+                    continue
+                ret = pos[trade_mask]
+                mean = float(ret.mean())
+                sdret = float(ret.std(unbiased=False))
+                sharpe = mean / sdret if sdret > 0 else 0.0
+                wins = float(ret[ret > 0].sum())
+                losses = float(-ret[ret < 0].sum())
+                pf = wins / losses if losses > 0 else 0.0
+                results.append((p, q, th, mode, sharpe, pf, trades))
+
+if not results:
+    raise RuntimeError("No valid parameter candidate")
+
+eligible = [r for r in results if r[5] > 1.0 and r[6] >= 150]
+pool = eligible if eligible else results
+pool.sort(key=lambda r: (r[4], r[5]), reverse=True)
+
+print("\nTop 10 combos (basis, norm, threshold, mode, sharpe, pf, trades):")
+for r in pool[:10]:
+    print("  p=%3d q=%2d th=%.1f mode=%d sharpe=%.4f pf=%.3f n=%d" % r)
+
+best = pool[0]
+print("\nBest: basis=%d norm=%d threshold=%.1f mode=%d | sharpe=%.4f pf=%.3f trades=%d" % best)
+
+with open(CSV_PATH, "w", newline="", encoding="ascii") as f:
+    w = csv.writer(f)
+    w.writerow(["basis_period", "norm_period", "threshold", "mode", "sharpe", "pf", "trades", "source"])
+    w.writerow([best[0], best[1], best[2], best[3], round(best[4], 4), round(best[5], 4),
+                best[6], "cuda_torch_zscore_h1_xauusd"])
+
+mqh = """// Generated by scripts/gpu_optimize_i03.py - do not edit by hand.
+#ifndef __EA2027_I03_PARAMS_MQH__
+#define __EA2027_I03_PARAMS_MQH__
+#define I03_BASIS %d
+#define I03_NORM %d
+#define I03_THRESHOLD %.1f
+#define I03_MODE %d
+#define I03_SHARPE %.4f
+#define I03_PF %.4f
+#define I03_TRADES %d
+#endif // __EA2027_I03_PARAMS_MQH__
+""" % (best[0], best[1], best[2], best[3], best[4], best[5], best[6])
+with open(MQH_PATH, "w", encoding="ascii", newline="\n") as f:
+    f.write(mqh)
+
+print("Written:", CSV_PATH)
+print("Written:", MQH_PATH)

@@ -10,7 +10,10 @@ $Indicators = @(
         Plots   = 6
         Notes   = 'H4 trend + H1 signal + M15 trigger; score in buffer 8 (DRAW_NONE)'
     }
-    @{ Serial = 'EA2027-I02'; Name = 'EA2027-I02_-Name'; Title = 'SmokeProbe'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I02'; Name = 'EA2027_I02_MarketStructure'; Title = 'Market Structure'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I03'; Name = 'EA2027_I03_GpuZScoreBands'; Title = 'GPU Z-Score Bands'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I04'; Name = 'EA2027_I04_GpuMultiFactor'; Title = 'GPU MultiFactor Confluence'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I05'; Name = 'EA2027_I05_VolumeProfile'; Title = 'Volume Profile Navigator'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
 )
 
 function Get-IndicatorSerialNumber {
