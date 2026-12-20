@@ -1,0 +1,2 @@
+donchian,sl_atr,tp_atr,gpu_total_atr,gpu_win_rate,gpu_pf,source
+5,3.0,3.0,702.0,0.4745,1.0781,cuda_torch_vector_backtest_xauusd_h1

@@ -29,14 +29,17 @@ foreach ($pair in $pairs) {
     $copied += (Get-ChildItem -LiteralPath $pair.Src -File -Recurse | Measure-Object).Count
 }
 
-$gpuConfig = Join-Path $Workspace 'config\g08_params.csv'
-if (Test-Path -LiteralPath $gpuConfig -PathType Leaf) {
+# Sync all CUDA/GPU parameter CSVs (g08, g15, ...) into every location the
+# tester sandbox may read from: terminal data Files, common Files, and each agent.
+foreach ($gpuName in @('g08_params.csv', 'g15_params.csv')) {
+    $gpuConfig = Join-Path $Workspace ('config\' + $gpuName)
+    if (-not (Test-Path -LiteralPath $gpuConfig -PathType Leaf)) { continue }
     $filesDir = Join-Path $dataPath 'MQL5\Files'
     New-Item -ItemType Directory -Path $filesDir -Force | Out-Null
-    Copy-Item -LiteralPath $gpuConfig -Destination (Join-Path $filesDir 'g08_params.csv') -Force
+    Copy-Item -LiteralPath $gpuConfig -Destination (Join-Path $filesDir $gpuName) -Force
     $commonDir = Join-Path $env:APPDATA 'MetaQuotes\Terminal\Common\Files'
     if (Test-Path -LiteralPath $commonDir -PathType Container) {
-        Copy-Item -LiteralPath $gpuConfig -Destination (Join-Path $commonDir 'g08_params.csv') -Force
+        Copy-Item -LiteralPath $gpuConfig -Destination (Join-Path $commonDir $gpuName) -Force
     }
     $testerRoot = Join-Path $env:APPDATA 'MetaQuotes\Tester'
     if (Test-Path -LiteralPath $testerRoot -PathType Container) {
@@ -44,7 +47,7 @@ if (Test-Path -LiteralPath $gpuConfig -PathType Leaf) {
             Get-ChildItem -LiteralPath $_.FullName -Directory -Filter 'Agent-*' -ErrorAction SilentlyContinue | ForEach-Object {
                 $agentFiles = Join-Path $_.FullName 'MQL5\Files'
                 if (Test-Path -LiteralPath $agentFiles -PathType Container) {
-                    Copy-Item -LiteralPath $gpuConfig -Destination (Join-Path $agentFiles 'g08_params.csv') -Force
+                    Copy-Item -LiteralPath $gpuConfig -Destination (Join-Path $agentFiles $gpuName) -Force
                 }
             }
         }

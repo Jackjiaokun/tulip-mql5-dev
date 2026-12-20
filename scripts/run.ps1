@@ -1,8 +1,9 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu')]
+    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'new-indicator', 'compile-indicator', 'lint-indicator')]
     [string]$Command,
     [string]$Name,
+    [string]$Title,
     [string]$Report,
     [string]$OutputCsv,
     [switch]$Existing,
@@ -47,6 +48,22 @@ switch ($Command) {
     }
     'lint' {
         & (Join-Path $PSScriptRoot 'lint.ps1')
+    }
+    'new-indicator' {
+        if (-not $Name) { throw "-Name is required for new-indicator (e.g. RsiDivergence)" }
+        $args = @('-Name', $Name)
+        if ($Title) { $args += @('-Title', $Title) }
+        & (Join-Path $PSScriptRoot 'new-indicator.ps1') @args
+    }
+    'compile-indicator' {
+        if ($Name) {
+            & (Join-Path $PSScriptRoot 'compile.ps1') -File ("$Name.mq5")
+        } else {
+            & (Join-Path $PSScriptRoot 'compile.ps1') -Indicators
+        }
+    }
+    'lint-indicator' {
+        & (Join-Path $PSScriptRoot 'lint.ps1') -Indicators
     }
     'gpu' {
         python (Join-Path $root 'scripts\gpu_optimize_g08.py')

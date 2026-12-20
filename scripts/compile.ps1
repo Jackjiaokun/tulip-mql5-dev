@@ -2,7 +2,8 @@ param(
     [string]$File,
     [string]$Terminal,
     [switch]$NoSync,
-    [switch]$All
+    [switch]$All,
+    [switch]$Indicators
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,8 +39,9 @@ if ($File) {
         if ($srcFiles.Count -gt 1) { throw "Ambiguous source file: $File" }
     }
 } else {
-    $srcFiles = @(Get-ChildItem -LiteralPath (Join-Path $srcRoot 'Experts\EA2027') -Filter '*.mq5' -File -Recurse | Select-Object -ExpandProperty FullName)
-    if (-not $All -and $srcFiles.Count -gt 1) { throw "Multiple EAs found. Use -File <name> or -All." }
+    $kind = if ($Indicators) { 'Indicators' } else { 'Experts' }
+    $srcFiles = @(Get-ChildItem -LiteralPath (Join-Path $srcRoot ($kind + '\EA2027')) -Filter '*.mq5' -File -Recurse | Select-Object -ExpandProperty FullName)
+    if (-not $All -and -not $Indicators -and $srcFiles.Count -gt 1) { throw "Multiple EAs found. Use -File <name> or -All." }
 }
 
 $include = Join-Path $dataPath 'MQL5\Include'

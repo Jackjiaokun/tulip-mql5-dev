@@ -193,5 +193,21 @@ $Strategies = @(
             InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 2.0
             InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G15'
+        Expert = 'EA2027\EA2027_G15_GpuAdaptiveTrend'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # Final metrics: net=12157.83 ret%=121.58 pf=1.32 dd=3416.86 trades=499 win=31.66 sharpe=1.68
+        # GPU params loaded from config/g15_params.csv (period=5 sl=3 tp=3).
+        Inputs = @{
+            InpUseGpuParams = $true; InpUseTrendFilter = $true
+            InpAllowLong = $true; InpAllowShort = $false; InpH4ShortGate = $true
+            InpRiskPct = 0.8; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )
