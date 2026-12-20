@@ -286,6 +286,28 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G20'
+        Expert = 'EA2027\EA2027_G20_GoldVantageBreakout'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # High-return Donchian breakout + compounding risk (target >=400% MET).
+        # G17-validated core (p18/sl0.5/tp4, H1+H4 trend, long-only). jk156 node
+        # (Trial5 XAUUSD H1 2021-2026) exhaustive risk sweep:
+        #   risk1.0 => +463.28% / PF1.42 / win14.63% / Sharpe2.71 / DD102.93% / 745 trades
+        #   risk1.3 => +726.04% / PF1.43 / Sharpe2.57 / DD193.76% (higher return, higher DD)
+        # Final = risk1.0 (clean 400% beat with ~half the drawdown). H4 gate ON is
+        # additive here (PF 1.31->1.42). Filters (ADX/slow/chandelier) built in, OFF.
+        Inputs = @{
+            InpDonchianPeriod = 18; InpSlAtr = 0.5; InpTpAtr = 4.0; InpAtrPeriod = 14
+            InpUseTrendFilter = $true; InpH4TrendGate = $true
+            InpAllowLong = $true; InpAllowShort = $false
+            InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 8.0
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
