@@ -683,9 +683,53 @@ python scripts\gpu_optimize_g17.py    # GPU 逐笔序列 + CPU 权益曲线绩�
 
 注意：收益 +24.88% 明显低于 G17（324%）/G08（110%）——这是 91% 胜率（靠早锁利）的必然代价；高风险承受者应选 G17/G08，稳健/高胜率偏好者用 G18。早触发保本对点差/滑点敏感，实盘前务必做样本外、真实点差与多券商品种验证。
 
-## MT5 ONNX 开发环境（EA2027-N01）
+### EA2027-G19 GoldNovadeckStrategy（9 子策略 + 完整算法穷举优化，胜率/收益均衡）
+
+**全新设计**：G18 用 7 子策略，G19 扩展到 **9 个子策略**并全新写代码，全部为事件驱动（交叉/翻转/极值转折），避免常开投票噪声：
+1. ADX/DI 交叉 + ADX≥20；2. Stochastic 超卖金叉；3. CCI 超卖回升；4. Parabolic SAR 翻转；5. Williams %R 极值转折；6. EMA20/50 金叉；7. ROC 过零；8. DeMarker 极值；9. Momentum 穿越 100。
+- 投票制 `InpMinVotes`（1..9），H4 EMA200 定方向 + M15 确认，只做多
+- **Ratchet Runner 出口引擎**：早触发保本（锁胜率）→ 延时二阶段锁利 → 吊灯跟踪（放开大行情收益），试图同时兼顾高胜率与高收益
+
+开发要点：ADX/DI 与 SAR 必须是**事件信号**（DI 交叉、SAR 翻转），若写成常开状态（+DI>-DI、价在 SAR 上）几乎每根 K 都投票，2 票门槛瞬间满足 → 2988 笔噪声交易且 PF<1。
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G19_GoldNovadeckStrategy.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G19_GoldNovadeckStrategy' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpMinVotes=2;InpH4Direction=$true;InpUseM15Confirm=$true;InpRiskPct=2.0}
+```
+
+**156 节点完整算法优化**：MT5 内置 `Optimization=2`（慢速完整穷举）在该节点测试器代理不执行 pass，故改为外部驱动穷举——对 SL / TP / 保本触发 / 锁利点数 / 吊灯 ATR 逐一跑单次回测并解析指标：第一轮 **243 组合**（`work/g19_grid.py`）+ 第二轮聚焦 **48 组合**（`work/g19_grid2.py`，含 noBE + 早吊灯）。账户 `278095595` / `Exness-MT5Trial5`（Trial5 黄金品种是 `XAUUSD`，无 `c` 后缀），节点便携 MT5 在 `D:\mt5run`，历史 2019–2026。节点坑：MetaEditor 从 roaming 数据目录解析 include（终端 ID 结尾 `...FBE`）；schtasks 的 `/config` 路径必须反斜杠；反复强杀终端会损坏图表配置导致不生成 HTML 报告，需清理 `MQL5\Profiles\Charts\Default` 与 `Tester\cache`（脚本已内置）。
+
+**定稿参数与绩效（节点 Trial5 XAUUSD H1，2022.01–2026.10，risk2.0，已固化进 EA 默认值，EA 默认回测实测匹配）**：
+
+| 配置 | 收益 | PF | 胜率 | 夏普 | 回撤 | 说明 |
+|---|---|---|---|---|---|---|
+| **G19 定稿（均衡）** | **+94.49%** | **1.17** | **60.47%** | **1.64** | 43.86% | noBE + noPartialLock + SL2/TP6 + 吊灯激活1.0ATR/跟踪1.5ATR，635 笔 |
+| 高胜率档 | +17.08% | 1.06 | 74.75% | 0.67 | 38.87% | be=true + 吊灯1.0ATR，胜率更高但收益大幅下降 |
+
+权衡结论（本机 + 节点双数据一致）：早保本/小止盈把大赢家砍成微利，落入"高胜率低收益陷阱"（85% 胜率 / −17%）；真正有 edge 的是**不保本 + 大止盈 + 吊灯跟踪**——让赢家跑，收益/夏普/PF 全面占优，胜率稳定在 60% 左右。要 90%+ 胜率用 G18，要 300%+ 收益用 G17，G19 在胜率/收益间取均衡（60% 胜率 + 94% 收益 + 夏普1.64）。以上均为历史回测，非实盘承诺。
+
+## MT5 ONNX 开发环境
 
 一套**原生 ONNX 闭环**：Python（PyTorch，RTX 2080 Ti）训练 → 导出标准 `.onnx` → MQL5 用内置 `OnnxCreateFromBuffer` / `OnnxSetInputShape` / `OnnxRun` 在 EA 内直接推理（无运行时 Python、无需 OpenCL、不依赖第三方 DLL）。终端 build 6410/6230 均原生支持。
+
+**编号注册表** `config/onnx.ps1` 统一管理每个 ONNX 槽位（模型 / 内嵌字节 .mqh / EA / 训练脚本 / 元数据）。`run.ps1 -Command onnx-list` 列出全部槽位；`onnx-train` / `onnx-embed` 用 `-Name N01|N02` 指定槽位（不传默认 1 号）。当前两个槽位：
+
+| 槽位 | 代号 | EA | 类型 | 输出 |
+|---|---|---|---|---|
+| 1 | N01 | EA2027-N01_OnnxSignal | 三分类 8-16-8-3 | 跌/平/涨 logits [1,3] |
+| 2 | N02 | EA2027-N02_OnnxRegression | 回归 12-24-12-1 | 收益分数 [1,1] |
+| 3 | N03 | EA2027-N03_OnnxSequenceCNN | 序列 1D-CNN 二分类 | P(涨) 概率 [1,1]，3D 输入 [1,32,4] |
+| 4 | N04 | EA2027-N04_OnnxLSTM | 手写 LSTM 序列回归 | 收益分数 [1,1]，3D 输入 [1,32,4] |
+| 5 | N05 | EA2027-N05_OnnxTransformer | 手写多头自注意力回归 | 收益分数 [1,1]，3D 输入 [1,32,4] |
+| 6 | N06 | EA2027-N06_OnnxWideFeatures | 32 特征门控宽网络回归 | 收益分数 [1,1]，32 特征 + sigmoid 门控 |
+| 7 | N07 | EA2027-N07_OnnxBreakeven | ONNX 方向 + 分级保本（高胜率） | P(涨) [1,1]，12 特征 + 保本引擎 |
+| 8 | N08 | EA2027-N08_OnnxMoE | 混合专家 + 不确定性门控 + 保本 | 5 值 `[fused,e0..e3]`，std 不确定性过滤 |
+| 9 | N09 | EA2027-N09_OnnxQuantile | 分位数回归 + 自适应风险 + 保本 | 5 分位数 `[q10..q90]`，分布宽度门 + 逐笔 SL/TP |
+| 10 | N10 | EA2027-N10_OnnxMultiTask | 多任务方向+波动率 + 追踪止盈 | `[p_up,vol_hat]`，波动率仓位 + ATR 追踪让利润奔跑 |
+
+### 1 号 · EA2027-N01（三分类）
 
 **组件**
 - `scripts/onnx_train.py`：拉真实 XAUUSD H1（2021-10-15~2026-10-09，29,463 根）→ 构造 8 特征（与 EA 端逐位一致）→ 训练 8-16-8-3 MLP（跌/平/涨）→ 归一化层折进 ONNX 图 → 导出 opset-12 float32 动态 batch → onnxruntime 校验（PyTorch/ONNX 输出误差 1.19e-07）→ 写 `models/EA2027_N01.onnx` 与 `config/onnx.json`。
@@ -722,4 +766,4 @@ G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 �
 - 源代码采用 [MIT 许可证](LICENSE) 开源；商标与商业标识声明见 [NOTICE](NOTICE)，标识不随代码许可一并授权。
 - `assets/brand/tulip-fintech-logo.svg` 与 `assets/brand/tulip-fintech-icon.svg` 为本项目商业标识，其著作权及商标权益归郁金香金融科技所有；未经书面许可，不得用于商业宣传、二次分发或暗示背书。
 - 仓库内的 EA、技术指标与脚本仅用于研究与开发。历史回测结果不代表未来收益，不构成投资建议；实盘前请自行完成样本外验证、真实点差滑点测试与风险评估。
-- 研究性模块：`scripts/train_i06.py` / `config/i06_params.csv` / `src/Include/EA2027/I06Model.mqh` 与 `EA2027_I06_GpuNeuralSignal` 为 CUDA 训练的 10-8-1 MLP 终端推理试验（样本外 PF 1.174、夏普 0.0646，边缘很弱）；`EA2027_N01_OnnxSignal` 与 `models/EA2027_N01.onnx` 为 MQL5 原生 ONNX 推理环境演示；`EA2027_G19_GoldNovadeckStrategy` 已登记回测参数但绩效待验证。以上均不作为已验证的实盘信号。
+- 研究性模块：`scripts/train_i06.py` / `config/i06_params.csv` / `src/Include/EA2027/I06Model.mqh` 与 `EA2027_I06_GpuNeuralSignal` 为 CUDA 训练的 10-8-1 MLP 终端推理试验（样本外 PF 1.174、夏普 0.0646，边缘很弱）；`EA2027_N01_OnnxSignal` 与 `models/EA2027_N01.onnx` 为 MQL5 原生 ONNX 推理环境演示；`EA2027_G19_GoldNovadeckStrategy` 已用 156 节点完整算法穷举优化并定稿（+94.49%/PF1.17/胜率60.47%/夏普1.64）。以上均不作为已验证的实盘信号。

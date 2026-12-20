@@ -76,20 +76,20 @@ input group "Exit Engine (Ratchet Runner)"
 input int    InpAtrPeriod = 14;
 input double InpSlAtr = 2.0;                    // initial stop distance
 input double InpTpAtr = 6.0;                    // wide cap; chandelier usually exits first
-input bool   InpUseBreakeven = true;            // stage 1: early breakeven (win-rate engine)
-input double InpBreakevenAtr = 0.15;            // early trigger -> high win rate
-input double InpBreakevenLock = 40;             // lock points above entry
-input bool   InpUsePartialLock = true;          // stage 2: tighter lock at larger profit
-input double InpLock2Atr = 1.0;
+input bool   InpUseBreakeven = false;           // OFF in final tuned config: early BE caps runners
+input double InpBreakevenAtr = 0.15;            // early trigger -> high win rate (unused when BE off)
+input double InpBreakevenLock = 40;             // lock points above entry (unused when BE off)
+input bool   InpUsePartialLock = false;         // OFF: let winners run to chandelier
+input double InpLock2Atr = 1.0;                 // chandelier activation threshold (best=1.0)
 input double InpLock2Points = 120;
 input bool   InpUseChandelier = true;           // stage 3: ride trend runners (return engine)
-input double InpChandelierAtr = 2.0;
+input double InpChandelierAtr = 1.5;            // best balanced on node exhaustive grid
 input int    InpChandelierLookback = 8;
 
 input group "Risk"
 input bool   InpAllowLong  = true;
 input bool   InpAllowShort = false;             // long bias (gold shorts negative expectancy)
-input double InpRiskPct = 3.0;
+input double InpRiskPct = 2.0;
 input double InpFixedLot = 0.20;
 input double InpMaxDailyLossPct = 5.0;
 input int    InpMaxTradesPerDay = 10;

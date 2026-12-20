@@ -270,15 +270,18 @@ $Strategies = @(
         To = '2026.10.09'
         Report = ''
         NoReport = $true
-        # 9 sub-strategies + Ratchet Runner exit (early BE + chandelier trailing).
-        # Target: high win rate AND high return. Tuned metrics filled after backtest.
+        # 9 event-driven sub-strategies + Ratchet Runner exit. Final tuned config
+        # (jk156 node exhaustive 48-combo grid, Trial5 XAUUSD H1 2022-2026):
+        # noBE + noPartialLock + SL2/TP6 + chandelier activation 1.0 ATR, trail 1.5 ATR
+        # => +94.49% / PF1.17 / win60.47% / Sharpe1.64 / DD43.86% (risk2.0).
+        # High-win variant (be=true,act1.0,ch1.0): win74.75% but only +17% return.
         Inputs = @{
             InpMinVotes = 2; InpH4Direction = $true; InpUseM15Confirm = $true
-            InpUseBreakeven = $true; InpBreakevenAtr = 0.15; InpBreakevenLock = 40
-            InpUsePartialLock = $true; InpLock2Atr = 1.0; InpLock2Points = 120
-            InpUseChandelier = $true; InpChandelierAtr = 2.0; InpChandelierLookback = 8
+            InpUseBreakeven = $false; InpBreakevenAtr = 0.15; InpBreakevenLock = 40
+            InpUsePartialLock = $false; InpLock2Atr = 1.0; InpLock2Points = 120
+            InpUseChandelier = $true; InpChandelierAtr = 1.5; InpChandelierLookback = 8
             InpSlAtr = 2.0; InpTpAtr = 6.0
-            InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 3.0
+            InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 2.0
             InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
     },
