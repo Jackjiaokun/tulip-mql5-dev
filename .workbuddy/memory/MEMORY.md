@@ -11,8 +11,11 @@
 - GPU 优化脚本（gpu_optimize_g0x.py）用 mt5.initialize 拉取历史后会残留一个 EXNESS 终端进程，占用配置导致下次回测"report file not found"；跑完 GPU 脚本须 Stop-Process 关掉该 EXNESS 终端（保留其它终端）。
 - CUDA GPU 脚本：G08 为一维扫描，G15（gpu_optimize_g15.py）为 144 组合向量化回测引擎，G16（gpu_optimize_g16.py）为 4D 张量 `[nSL,nTP,CHUNK,H]` 全算力引擎（468 组合 + CPU numpy walk-forward 36 候选×6 折），输出 config/g16_params.csv。GPU 代理指标与 MT5 真实回测有差异，仅用于选参，最终绩效以 MT5 回测为准。
 - Windows 后台 Bash 里 Python `multiprocessing` spawn 子进程 + 输出管道（tail）会死锁（CPU 时间不增长、卡几十分钟）；CPU 并行阶段改用 numpy 向量化在主进程串行跑，GPU 张量才是算力主力。barrier 代理模型在大 TP(6+ATR)/长 horizon 下几乎必触 TP→虚假 100% 胜率，须扣点差成本、按 TP 分层取候选、用 CPU walk-forward 而非 GPU total 排序。
+- PyTorch barrier 判定致命坑：`torch.full_like(bool_tensor, NO_HIT)` 会把整数 NO_HIT 转成 bool(1)，导致未触发位置填 1 → tp_first/sl_first 恒为小值 → 虚假全胜/PF 天文数字/dd=0。必须用 `torch.full_like(step_int_tensor, NO_HIT)`（step 是 arange 的 int 张量）。G15 写法正确，G16/G17 原踩坑已修。
+- GPU 代理与真实 MT5 回测差异大（代理偏好的参数真实表现可能很差）：代理只用于缩小搜索范围，最终参数必须以真实回测校准（G17 代理选 p15/sl3/tp6 真实仅 74.6%，真实网格校准后定稿 p18/sl0.5/tp4 达 323.82%）。EA 从测试器沙箱 FileOpen 读 CSV 常读到空文件→参数不生效，最稳妥是把参数固化进 EA 默认值、InpUseGpuParams 默认 false。
 - 自定义指标放 `src\Indicators\EA2027\`，编号 `EA2027-Ixx`（文件名用下划线 `EA2027_Ixx_`），注册表 `config/indicators.ps1`；工具链 `run.ps1 -Command new-indicator/compile-indicator/lint-indicator`，`lint.ps1 -All` 同时检查 EA 与指标。
 - MQL5 没有 `ColorSet()` / `MathIsNaN()`：逐 bar 动态着色用 `INDICATOR_COLOR_INDEX` buffer（紧跟对应 DATA buffer），有效性判断用 `MathIsValidNumber()`，并显式写 `#property indicator_chart_window` 消除 warning 87。`CopyBuffer(...,0,0,...)` 物理内存最老在前，接收数组设 `ArraySetAsSeries(false)` 即时间正序。
 - PowerShell 调子脚本传参用 hashtable splat（`@{Name=...}`），不要用 `$args` 数组 splat；数组中的 '-Name' 会被当成位置参数。
 - MQL5 自定义指标内没有预定义 `Close[]`，面板需要缓存 OnCalculate 的 close 参数；`TimeToString` 只有 `TIME_DATE/TIME_MINUTES/TIME_SECONDS`，没有 `TIME_HOUR/TIME_TIME`。
-- 指标要用 CUDA：走"离线 GPU 寻优（scripts/gpu_optimize_i03.py）→ 写 config/i03_params.csv + src/Include/EA2027/I03Params.mqh → 指标 `#include` 编译固化"，指标运行时不读文件；重跑 GPU 脚本后必须重新编译指标。sync.ps1 已同步 i03_params.csv 到终端/Common/Files/回测代理。
+- 指标要用 CUDA：走"离线 GPU 寻优（scripts/gpu_optimize_i03.py / i04.py）→ 写 config/i0x_params.csv + src/Include/EA2027/I0xWeights.mqh → 指标 `#include` 编译固化"，指标运行时不读文件；重跑 GPU 脚本后必须重新编译指标。MQL5 本身没有 CUDA（仅 OpenCL），不要试图在指标里直接调 CUDA。sync.ps1 已同步 i03/i04_params.csv 到终端/Common/Files/回测代理。
+- MQL5 没有 `MathTanH` 依赖时可用自实现 `TanhFast()`（±10 截断 + exp）；滚动 ATR 必须先存 TR 数组再滑动求和，避免 `close[i-15]` 在 i=14 越界。

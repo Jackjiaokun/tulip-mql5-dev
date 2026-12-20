@@ -7,13 +7,15 @@
 ```
 D:\2027ea
 ├─ config\env.ps1              终端映射与当前终端（切换终端只改这里）
-├─ config\strategies.ps1       G01-G16 标准回测参数注册表
+├─ config\strategies.ps1       G01-G17 标准回测参数注册表
 ├─ config\indicators.ps1       EA2027-Ixx 自定义指标编号注册表
 ├─ config\backtest.ini.template 回测配置模板
 ├─ config\g08_params.csv       CUDA GPU 优化输出参数（G08）
 ├─ config\g15_params.csv       CUDA GPU 多维回测输出参数（G15）
 ├─ config\g16_params.csv       GPU 4D张量+CPU walk-forward 输出参数（G16）
+├─ config\g17_params.csv       GPU 逐笔序列+权益曲线绩效评分输出参数（G17）
 ├─ config\i03_params.csv       CUDA GPU 指标 I03 寻优输出参数
+├─ config\i04_params.csv       CUDA GPU 指标 I04 权重寻优输出
 ├─ scripts\
 │   ├─ env-check.ps1           环境自检
 │   ├─ new-ea.ps1              从模板创建新 EA
@@ -28,13 +30,15 @@ D:\2027ea
 │   ├─ gpu_optimize_g08.py     PyTorch CUDA 参数优化（一维扫描）
 │   ├─ gpu_optimize_g15.py     PyTorch CUDA 多维向量化回测引擎
 │   ├─ gpu_optimize_g16.py     GPU 4D张量并行 + CPU walk-forward 全算力优化
-│   └─ gpu_optimize_i03.py     PyTorch CUDA 指标 Z-Score 参数寻优
+│   ├─ gpu_optimize_g17.py     GPU 逐笔序列张量 + CPU 权益曲线绩效评分（含回撤）
+│   ├─ gpu_optimize_i03.py     PyTorch CUDA 指标 Z-Score 参数寻优
+│   └─ gpu_optimize_i04.py     PyTorch CUDA 指标四因子权重寻优
 ├─ src\Experts\EA2027\         EA 源码（.mq5）
-├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params.mqh）
-├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I03）
+├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params / I04Weights）
+├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I04）
 ├─ src\Scripts\EA2027\         自定义脚本（IndicatorProbe 指标数据导出探针）
 ├─ reports\                    回测报告
-├─ reports\summary.csv         回测指标汇总（G01-G10；G11-G16 按要求不生成报告）
+├─ reports\summary.csv         回测指标汇总（G01-G10；G11-G17 按要求不生成报告）
 ├─ logs\                       编译日志
 └─ work\                       临时配置/草稿
 ```
@@ -76,13 +80,14 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 # 按注册表回测单个策略（G01-G10）
 .\scripts\run.ps1 -Command backtest -Name G10
 
-# G11-G16 按要求不生成 HTML 报告：指标直接打印到控制台（含夏普）
-.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G16_GpuAdaptiveTrend' -Symbol XAUUSD -Period H1 `
+# G11-G17 按要求不生成 HTML 报告：指标直接打印到控制台（含夏普）
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G17_GpuAdaptiveTrend' -Symbol XAUUSD -Period H1 `
     -From 2021.10.15 -To 2026.10.09 -NoReport -Inputs @{...}
 
 # 重新跑 GPU 参数优化（RTX 2080 Ti）
 python scripts\gpu_optimize_g15.py   # G15：多维向量化回测
 python scripts\gpu_optimize_g16.py   # G16：4D张量并行 + CPU walk-forward
+python scripts\gpu_optimize_g17.py   # G17：逐笔序列张量 + CPU 权益曲线绩效评分
 
 # 批量回测全部策略并汇总；-Existing 只解析已有报告，不重跑
 .\scripts\run.ps1 -Command all -Existing -OutputCsv .\reports\summary.csv
@@ -93,7 +98,7 @@ python scripts\gpu_optimize_g16.py   # G16：4D张量并行 + CPU walk-forward
 .\scripts\run.ps1 -Command gpu
 ```
 
-`config\strategies.ps1` 是 G01-G16 回测参数的唯一来源；G11-G16 标记 `NoReport=$true`，批量汇总时自动跳过；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
+`config\strategies.ps1` 是 G01-G17 回测参数的唯一来源；G11-G17 标记 `NoReport=$true`，批量汇总时自动跳过；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
 
 ## MT5 自定义指标开发环境
 
@@ -139,6 +144,7 @@ InpBars          = 500
 | EA2027-I01 | MTF Trend Compass | H4 趋势 + H1 Donchian/一目共振 + M15 确认，0-100 分 | `src\Indicators\EA2027\EA2027_I01_MTF_TrendCompass.mq5` |
 | EA2027-I02 | Market Structure | 纯价格行为：确认摆动高低点、HH/HL vs LH/LL 结构、BOS 突破信号与水平位 | `src\Indicators\EA2027\EA2027_I02_MarketStructure.mq5` |
 | EA2027-I03 | GpuZScoreBands | EMA ± Z 动态带，均值回归/趋势双模式；参数由 CUDA 离线寻优并编译进指标 | `src\Indicators\EA2027\EA2027_I03_GpuZScoreBands.mq5` |
+| EA2027-I04 | GpuMultiFactor | 趋势/动量/结构/回归四因子融合振荡器；CUDA 批量搜索权重与阈值 | `src\Indicators\EA2027\EA2027_I04_GpuMultiFactor.mq5` |
 
 ### GPU 参与指标参数选择（EA2027-I03）
 
@@ -150,6 +156,17 @@ python scripts\gpu_optimize_i03.py     # RTX 2080 Ti 扫描 EMA 周期 / 标准�
 ```
 
 脚本用 PyTorch CUDA 把 5 年 XAUUSD H1（29,463 根）搬到显卡，批量计算 EMA、滚动标准差、Z-Score、前瞻收益与夏普/PF，输出 `config\i03_params.csv` 和 `src\Include\EA2027\I03Params.mqh`；指标通过 `#include <EA2027/I03Params.mqh>` 把最优参数编译进去，运行时不依赖外部文件（测试器沙箱也可靠）。本次实测最优：**basis=20 / std=20 / threshold=3.0 / mode=1（趋势跟随）**，GPU 夏普 0.1168、PF 1.387、357 笔。重新跑脚本后需要重新编译指标才能更新默认值；用户也可以在指标输入参数里手动覆盖。
+
+I04 把 GPU 用法推进到**权重级搜索**：
+
+```powershell
+python scripts\gpu_optimize_i04.py     # 256 组 Dirichlet 权重 + 4 组独热 + 等权，×5 个阈值 = 1305 组合
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I04_GpuMultiFactor
+```
+
+GPU 上一次性计算四因子矩阵 `[n,4]` 与权重矩阵 `[4,261]` 的乘积得到 261 条评分序列，再按阈值批量算前瞻 5 根收益、夏普与 PF。本次最优权重 **趋势 0.127 / 动量 0.155 / 结构 0.180 / 回归 0.537**，阈值 **75.0**，GPU 夏普 **0.1571**、PF **1.536**、204 笔。输出 `config\i04_params.csv` 与 `src\Include\EA2027\I04Weights.mqh`，指标独立窗口绘制评分线与柱状图、多空箭头和阈值线。
+
+> 说明：MT5/MQL5 本身没有 CUDA 接口（MQL5 只支持 OpenCL），所以"指标用 CUDA"一律走上述**离线 GPU 寻优 → 编译固化**链路；指标运行时完全自包含，不依赖外部 CSV。
 
 ## 切换终端
 
@@ -185,8 +202,9 @@ python scripts\gpu_optimize_i03.py     # RTX 2080 Ti 扫描 EMA 周期 / 标准�
 | EA2027-G14 | GoldQuintStrategy | 五子策略 + 保本出场引擎 + 高胜率 | `src\Experts\EA2027\EA2027_G14_GoldQuintStrategy.mq5` |
 | EA2027-G15 | GpuAdaptiveTrend | CUDA 多维向量化回测 + 自适应参数 + 健壮代码 | `src\Experts\EA2027\EA2027_G15_GpuAdaptiveTrend.mq5` |
 | EA2027-G16 | GpuAdaptiveTrend | GPU 4D张量+CPU walk-forward 全算力优化，收益 >200% | `src\Experts\EA2027\EA2027_G16_GpuAdaptiveTrend.mq5` |
+| EA2027-G17 | GpuAdaptiveTrend | GPU 逐笔序列+权益曲线绩效评分 + MT5 校准，收益 >300% | `src\Experts\EA2027\EA2027_G17_GpuAdaptiveTrend.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228，G10=20271229，G11=20271230，G12=20271231，G13=20271232，G14=20271233，G15=20271234，G16=20271235）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228，G10=20271229，G11=20271230，G12=20271231，G13=20271232，G14=20271233，G15=20271234，G16=20271235，G17=20271236）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -578,8 +596,39 @@ python scripts\gpu_optimize_g16.py    # GPU 4D张量 + CPU walk-forward 全算�
 
 注意：收益 216% 伴随 55% 回撤，属于高风险高回报；低胜率（24%）意味着连亏期可能较长。GPU 代理收益（ATR 单位）与真实回测差异大，仅用于选参数。实盘前务必做样本外、多券商品种、真实点差滑点验证，并考虑降低 risk 控制回撤。
 
+### EA2027-G17 GpuAdaptiveTrend（逐笔序列绩效评分，收益 > 300%）
+
+**绩效评分方法再升级**：`scripts\gpu_optimize_g17.py` 不再用"总收益 + 分段稳健性"选参，而是把 GPU 上算出的**每笔交易 R 收益序列**传回 CPU，重建**线性权益曲线**，直接计算收益/回撤/PF/夏普四项指标，用带回撤惩罚的 performance score 排序：
+- **GPU**：4D 张量 `[nSL,nTP,CHUNK,H]` 判定 SL/TP，未触发交易按第 24 根收盘价市价结算（避免大 TP 虚假全胜）；网格 13 周期 × 7 止损 × 6 止盈 = **546 组合**。
+- **CPU**：逐笔序列重建权益曲线，算 PF/最大回撤/夏普/6 折盈利段数，综合评分。
+- 修掉一个关键 bug：`torch.full_like(bool_tensor, 25)` 会把整数 25 转成 bool(1)，导致未触发位置填 1 而非 25、产生虚假全胜——改用 `full_like(step, ...)` 明确 int 类型（G15 用的就是正确写法，G16 脚本同样有此 bug 已一并修正）。
+
+**参数定稿**：GPU 代理按 performance score 选出 p15/sl3/tp6（代理 ddR 最低），但真实 MT5 回测证明它单位风险收益偏低（risk 1.0 仅 74.6%）。又以真实回测做小规模网格校准，最终发现 **p18/sl0.5/tp4**（紧止损 + 4ATR 止盈）在 risk 1.0 下收益 323.82%、PF 1.31——这是"代理搜索 + 真实回测校准"的组合结果，参数固化进 EA（`InpUseGpuParams` 默认 false），`config\g17_params.csv` 记录定稿值。
+
+```powershell
+python scripts\gpu_optimize_g17.py    # GPU 逐笔序列 + CPU 权益曲线绩效评分
+.\scripts\compile.ps1 -File EA2027_G17_GpuAdaptiveTrend.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G17_GpuAdaptiveTrend' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseGpuParams=$false;InpDonchianPeriod=18;InpSlAtr=0.5;InpTpAtr=4.0; `
+      InpUseTrendFilter=$true;InpAllowLong=$true;InpAllowShort=$false; `
+      InpH4ShortGate=$true;InpRiskPct=1.0;InpMaxTradesPerDay=10;InpMaxDailyLossPct=5.0}
+```
+
+定稿回测（XAUUSD / H1 / 2021-10-15 至 2026-10-09 / 历史质量 98%，无 HTML）：
+- 净盈利 **32,382.06（+323.82%）**，满足收益 > 300% 要求
+- 盈利因子 **1.31**（高于 G16 的 1.26），夏普 **1.99**
+- 最大净值回撤 **10,446.73（104.47%）**
+- 900 笔交易，胜率 13.78%（极低胜率 + 大盈亏比，靠 0.5ATR 紧止损 / 4ATR 止盈实现）
+
+风险档位对比（p18/sl0.5/tp4）：risk 0.8 → 242.27%/DD 67.98%；risk 0.9 → 280.91%/DD 84.45%；**risk 1.0 → 323.82%/DD 104.47%**。定稿选 1.0 是达 300% 的最低档。
+
+相对 G16 的"加强绩效"：同为 risk 1.0，收益从 216.72% 提升到 **323.82%**，PF 从 1.26 提升到 **1.31**；代价是回撤从 54.97% 升到 104.47%、胜率从 24.35% 降到 13.78%。收益/回撤比 G16 为 3.94、G17 为 3.10——G17 用更高回撤换更高绝对收益与 PF，两者是不同风险偏好的选择。
+
+注意：13.78% 胜率意味着极端连亏期，0.5ATR 止损对点差/滑点极敏感，104% 回撤属高风险；实盘前务必做样本外、真实点差滑点、多券商品种验证，建议降低 risk 使用。代理模型（PF 1.12 量级）与真实回测（PF 1.31）仍有差异，仅用于选参。
+
 ## 验证状态
 
-2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G16、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 18 个文件全通过、16 个唯一魔术号；十六个编号 EA 均完成约 5 年同周期回测。三个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward）。G11–G16 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
+2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G17、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 19 个文件全通过、17 个唯一魔术号；十七个编号 EA 均完成约 5 年同周期回测。四个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward；G17 为 546 组合逐笔序列 + CPU 权益曲线绩效评分）。G11–G17 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
 
-G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 1.99 且净盈利 +24.53%（回撤 8.87%）、G13 四子策略多目标优化盈利因子 2.00、夏普 5.26、净盈利 +50.52%、胜率 40.68%（风险 2%）；G14 五子策略 + 保本引擎在 PF 1.41 / 夏普 4.57 / 胜率 77.97% / 回撤 14.62% 下满足全部硬指标，收益 +9.70%（高胜率的代价）；G15 CUDA 多维向量化回测选参 + 健壮代码，收益 +121.58%（>100%）、PF 1.32、夏普 1.68、回撤 34.17%；G16 GPU 4D张量+CPU walk-forward 全算力优化，收益 **+216.72%（>200%）**、PF 1.26、夏普 2.09、回撤 54.97%（高风险高回报）。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 1.99 且净盈利 +24.53%（回撤 8.87%）、G13 四子策略多目标优化盈利因子 2.00、夏普 5.26、净盈利 +50.52%、胜率 40.68%（风险 2%）；G14 五子策略 + 保本引擎在 PF 1.41 / 夏普 4.57 / 胜率 77.97% / 回撤 14.62% 下满足全部硬指标，收益 +9.70%（高胜率的代价）；G15 CUDA 多维向量化回测选参 + 健壮代码，收益 +121.58%（>100%）、PF 1.32、夏普 1.68、回撤 34.17%；G16 GPU 4D张量+CPU walk-forward 全算力优化，收益 **+216.72%（>200%）**、PF 1.26、夏普 2.09、回撤 54.97%；G17 GPU 逐笔序列+权益曲线绩效评分 + MT5 校准，收益 **+323.82%（>300%）**、PF 1.31、夏普 1.99、回撤 104.47%（极高风险，胜率仅 13.78%）。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。

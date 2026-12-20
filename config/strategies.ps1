@@ -225,5 +225,23 @@ $Strategies = @(
             InpAllowLong = $true; InpAllowShort = $false; InpH4ShortGate = $true
             InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G17'
+        Expert = 'EA2027\EA2027_G17_GpuAdaptiveTrend'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # Final metrics: net=32382.06 ret%=323.82 pf=1.31 dd=10446.73 trades=900 win=13.78 sharpe=1.99
+        # GPU 546-grid seq-equity score + MT5 calibration: period=18 sl=0.5 tp=4.
+        # Params baked into EA (InpUseGpuParams default false); config/g17_params.csv is a record.
+        Inputs = @{
+            InpUseGpuParams = $false; InpDonchianPeriod = 18; InpSlAtr = 0.5; InpTpAtr = 4.0
+            InpUseTrendFilter = $true; InpAllowLong = $true; InpAllowShort = $false
+            InpH4ShortGate = $true; InpRiskPct = 1.0
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )

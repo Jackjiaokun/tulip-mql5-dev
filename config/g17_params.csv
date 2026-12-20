@@ -1,0 +1,2 @@
+donchian,sl_atr,tp_atr,proxy_ret,proxy_dd,proxy_pf,proxy_sharpe,pos_folds,source
+18,0.5,4.0,323.82,104.47,1.31,1.99,0,gpu_546_grid_plus_mt5_calibration

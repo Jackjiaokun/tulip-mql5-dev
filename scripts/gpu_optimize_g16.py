@@ -135,9 +135,9 @@ for p in DONCHIAN:
         tpf = torch.where(lg, long_tp, short_tp)
         slf = torch.where(lg, long_sl, short_sl)
         tp_first = torch.where(tpf, step.view(1, 1, 1, HORIZON),
-                               torch.full_like(tpf, NO_HIT)).min(dim=3).values
+                               torch.full_like(step.view(1, 1, 1, HORIZON), NO_HIT)).min(dim=3).values
         sl_first = torch.where(slf, step.view(1, 1, 1, HORIZON),
-                               torch.full_like(slf, NO_HIT)).min(dim=3).values
+                               torch.full_like(step.view(1, 1, 1, HORIZON), NO_HIT)).min(dim=3).values
         won = tp_first <= sl_first
         resolved = (tp_first <= HORIZON) | (sl_first <= HORIZON)
         tr = tp_t.view(1, nTP, 1).expand(nSL, nTP, cs)
