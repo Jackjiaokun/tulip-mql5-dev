@@ -44,9 +44,12 @@ D:\2027ea
 │   ├─ gpu_optimize_i03.py     PyTorch CUDA 指标 Z-Score 参数寻优
 │   ├─ gpu_optimize_i04.py     PyTorch CUDA 指标四因子权重寻优
 │   ├─ train_i06.py            PyTorch CUDA 训练 MLP 并导出 MQL5 权重
-│   └─ onnx_train.py           训练并导出 ONNX 演示模型
-├─ src\Experts\EA2027\         EA 源码（.mq5）
-├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params / I04Weights / I06Model / OnnxModel）
+│   ├─ onnx_train.py           PyTorch 训练并导出标准 .onnx（含 onnxruntime 一致性校验）
+│   └─ onnx_to_mqh.py          把 .onnx 字节嵌入 MQL5 .mqh（测试器沙箱安全加载）
+├─ models\                     ONNX 模型产物（EA2027_N01.onnx）
+├─ config\onnx.json            ONNX 模型元数据（特征/归一化/shape/训练指标）
+├─ src\Experts\EA2027\         EA 源码（.mq5，含 ONNX 演示 EA N01）
+├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params / I04Weights / I06Model / OnnxModel / OnnxModelData）
 ├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I06）
 ├─ src\Scripts\EA2027\         自定义脚本（IndicatorProbe 指标数据导出探针）
 ├─ reports\                    回测报告
@@ -680,15 +683,43 @@ python scripts\gpu_optimize_g17.py    # GPU 逐笔序列 + CPU 权益曲线绩�
 
 注意：收益 +24.88% 明显低于 G17（324%）/G08（110%）——这是 91% 胜率（靠早锁利）的必然代价；高风险承受者应选 G17/G08，稳健/高胜率偏好者用 G18。早触发保本对点差/滑点敏感，实盘前务必做样本外、真实点差与多券商品种验证。
 
+## MT5 ONNX 开发环境（EA2027-N01）
+
+一套**原生 ONNX 闭环**：Python（PyTorch，RTX 2080 Ti）训练 → 导出标准 `.onnx` → MQL5 用内置 `OnnxCreateFromBuffer` / `OnnxSetInputShape` / `OnnxRun` 在 EA 内直接推理（无运行时 Python、无需 OpenCL、不依赖第三方 DLL）。终端 build 6410/6230 均原生支持。
+
+**组件**
+- `scripts/onnx_train.py`：拉真实 XAUUSD H1（2021-10-15~2026-10-09，29,463 根）→ 构造 8 特征（与 EA 端逐位一致）→ 训练 8-16-8-3 MLP（跌/平/涨）→ 归一化层折进 ONNX 图 → 导出 opset-12 float32 动态 batch → onnxruntime 校验（PyTorch/ONNX 输出误差 1.19e-07）→ 写 `models/EA2027_N01.onnx` 与 `config/onnx.json`。
+- 8 特征：`mom1/mom5/mom20`（ATR 归一化动量）、`rsi14`、`ema20_dev`、`ema20_slope`、`atr_pct`、`pos20`（20 根区间位置）。EA 侧用 350 根回看窗口 + 相同递推（种子一致，EMA/ATR/RSI 早已收敛）。
+- `scripts/onnx_to_mqh.py`：把 `.onnx` 字节转成 `src/Include/EA2027/OnnxModelData.mqh` 的 `uchar[]`。**这是测试器可用性的关键**——策略测试器 agent 会在每次运行时重置 `MQL5\Files`，导致 `OnnxCreate(filename)` 报 `err=5019`（文件找不到）；改用 `OnnxCreateFromBuffer` 从编译进 EA 的字节加载，彻底绕开沙箱文件系统。
+- `src/Include/EA2027/OnnxModel.mqh`：`COnnxModel` 封装类（`LoadFromBuffer` / `Load` / `SetInputShape` / `Predict` / `Release`）。
+- `src/Experts/EA2027/EA2027_N01_OnnxSignal.mq5`：演示 EA，默认 `InpUseEmbedded=true` 从内嵌字节加载模型，闭 K 线算 8 特征 → OnnxRun → softmax 三分类，概率超 `InpMinProb` 才开仓。
+
+**工作流**（统一走 `run.ps1`）
+```powershell
+.\scripts\run.ps1 -Command onnx-train     # 训练 + 导出 + 校验（重建 .onnx / onnx.json）
+.\scripts\run.ps1 -Command onnx-embed     # 重新生成 OnnxModelData.mqh（重训后必做）
+.\scripts\compile.ps1 -File EA2027_N01_OnnxSignal.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N01_OnnxSignal' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpMinProb=0.40;InpAllowLong=$true;InpAllowShort=$false; `
+      InpSlAtr=2.0;InpTpAtr=3.0;InpRiskPct=1.0}
+```
+重训模型后必须重跑 `onnx-embed` 并重新编译 EA，否则 EA 内仍是旧模型。
+
+**端到端验证**（XAUUSD H1 5 年，NoReport）：`ONNX loaded from buffer (2230 bytes)`，1269 笔交易、胜率 43.5%、净盈利 +72.56%、PF 1.09、夏普 0.69、回撤 4716.05。日志确认 `OnnxRun` 输出驱动真实开仓。**此模型仅用于验证环境可用性（验证集准确率约 0.33，接近三分类随机基线），不是生产信号**。
+
+**关键坑（已解决）**：① MQL5 `OnnxGetOutputInfo` 在此 build 未声明、`ENUM_ONNX_DATA_TYPE` 类型名不匹配——封装类只用核心 API（`OnnxCreate`/`OnnxCreateFromBuffer`/`OnnxGetInputCount`/`OnnxGetOutputCount`/`OnnxSetInputShape`/`OnnxRun`/`OnnxRelease`）；② `OnnxGetInputCount` 返回 `long`，赋给 `int` 需显式转换消除 warning 43；③ 数组引用参数必须是动态数组（`&arr[]`），固定尺寸 `&arr[8]` 报 error 142；④ 策略测试器沙箱重置 Files 目录使 `OnnxCreate(filename)` 失败，必须用 `OnnxCreateFromBuffer`；⑤ 回测前须停掉所有残留 `terminal64.exe`，否则命令被已有实例吞掉、报告写不回。
+
 ## 验证状态
 
-2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G18、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 20 个文件全通过、18 个唯一魔术号；十八个编号 EA 均完成约 5 年同周期回测。四个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward；G17 为 546 组合逐笔序列 + CPU 权益曲线绩效评分）。G11–G18 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
+2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G18、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 20 个文件全通过、18 个唯一魔术号；十八个编号 EA 均完成约 5 年同周期回测。**MT5 ONNX 开发环境已打通**：N01 演示 EA 编译 0 errors/0 warnings、lint 通过（19 个唯一魔术号），`OnnxCreateFromBuffer` + `OnnxRun` 在策略测试器 5 年回测中真实推理并开仓 1269 笔（详见"MT5 ONNX 开发环境"章节）。四个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward；G17 为 546 组合逐笔序列 + CPU 权益曲线绩效评分）。G11–G18 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
 
 G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 1.99 且净盈利 +24.53%（回撤 8.87%）、G13 四子策略多目标优化盈利因子 2.00、夏普 5.26、净盈利 +50.52%、胜率 40.68%（风险 2%）；G14 五子策略 + 保本引擎在 PF 1.41 / 夏普 4.57 / 胜率 77.97% / 回撤 14.62% 下满足全部硬指标，收益 +9.70%（高胜率的代价）；G15 CUDA 多维向量化回测选参 + 健壮代码，收益 +121.58%（>100%）、PF 1.32、夏普 1.68、回撤 34.17%；G16 GPU 4D张量+CPU walk-forward 全算力优化，收益 **+216.72%（>200%）**、PF 1.26、夏普 2.09、回撤 54.97%；G17 GPU 逐笔序列+权益曲线绩效评分 + MT5 校准，收益 **+323.82%（>300%）**、PF 1.31、夏普 1.99、回撤 104.47%（极高风险，胜率仅 13.78%）；G18 七子策略投票 + 早触发保本，胜率 **91.27%（全场最高）**、PF 4.09、夏普 11.23、回撤 5.97%、收益 +24.88%。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
 
 ## 品牌与权利声明
 
 - 项目名称：**郁金香MQL5开发**；品牌主体：**郁金香金融科技（Tulip FinTech）**。
+- 源代码采用 [MIT 许可证](LICENSE) 开源；商标与商业标识声明见 [NOTICE](NOTICE)，标识不随代码许可一并授权。
 - `assets/brand/tulip-fintech-logo.svg` 与 `assets/brand/tulip-fintech-icon.svg` 为本项目商业标识，其著作权及商标权益归郁金香金融科技所有；未经书面许可，不得用于商业宣传、二次分发或暗示背书。
 - 仓库内的 EA、技术指标与脚本仅用于研究与开发。历史回测结果不代表未来收益，不构成投资建议；实盘前请自行完成样本外验证、真实点差滑点测试与风险评估。
 - 研究性模块：`scripts/train_i06.py` / `config/i06_params.csv` / `src/Include/EA2027/I06Model.mqh` 与 `EA2027_I06_GpuNeuralSignal` 为 CUDA 训练的 10-8-1 MLP 终端推理试验（样本外 PF 1.174、夏普 0.0646，边缘很弱）；`EA2027_N01_OnnxSignal` 与 `models/EA2027_N01.onnx` 为 MQL5 原生 ONNX 推理环境演示；`EA2027_G19_GoldNovadeckStrategy` 已登记回测参数但绩效待验证。以上均不作为已验证的实盘信号。

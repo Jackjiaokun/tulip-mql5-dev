@@ -19,3 +19,6 @@ work/*
 Thumbs.db
 desktop.ini
 ~$*
+
+# 本地开发笔记（不随开源仓库发布）
+.workbuddy/

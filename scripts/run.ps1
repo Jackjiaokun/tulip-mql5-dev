@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'onnx-train', 'new-indicator', 'compile-indicator', 'lint-indicator')]
+    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'onnx-train', 'onnx-embed', 'new-indicator', 'compile-indicator', 'lint-indicator')]
     [string]$Command,
     [string]$Name,
     [string]$Title,
@@ -70,5 +70,8 @@ switch ($Command) {
     }
     'onnx-train' {
         python (Join-Path $root 'scripts\onnx_train.py')
+    }
+    'onnx-embed' {
+        python (Join-Path $root 'scripts\onnx_to_mqh.py')
     }
 }

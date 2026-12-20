@@ -13,9 +13,11 @@
 
 #include <EA2027/EAFramework.mqh>
 #include <EA2027/OnnxModel.mqh>
+#include <EA2027/OnnxModelData.mqh>
 
 input group "ONNX Model"
-input string InpModelFile = "EA2027_N01.onnx";   // .onnx file in MQL5\Files
+input bool   InpUseEmbedded = true;              // load model from compiled-in buffer (tester-safe)
+input string InpModelFile = "EA2027_N01.onnx";   // fallback .onnx file in MQL5\Files
 input double InpMinProb   = 0.55;                // min softmax probability to trade
 
 input group "Instrument"
@@ -183,7 +185,10 @@ int OnInit()
    if(InpMinProb < 0.33 || InpMinProb > 1.0 || InpSlAtr <= 0.0 || InpTpAtr <= 0.0)
       return INIT_PARAMETERS_INCORRECT;
 
-   if(!model.Load(InpModelFile))
+   bool loaded = InpUseEmbedded
+      ? model.LoadFromBuffer(gOnnxModelBytes)
+      : model.Load(InpModelFile);
+   if(!loaded)
       return INIT_FAILED;
    long ishape[2] = { 1, ONNX_N_INPUTS };
    long oshape[2] = { 1, ONNX_N_OUTPUTS };

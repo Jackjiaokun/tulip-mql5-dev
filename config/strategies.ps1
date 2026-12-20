@@ -291,9 +291,12 @@ $Strategies = @(
         Report = ''
         NoReport = $true
         # ONNX environment demo EA: native MQL5 OnnxRun inference of a
-        # PyTorch-exported 8-16-8-3 direction model. Not a production signal.
+        # PyTorch-exported 8-16-8-3 direction model. Model loaded from a
+        # compiled-in byte buffer (tester-safe). Not a production signal.
+        # Verified metrics: net=7255.95 ret%=72.56 pf=1.09 dd=4716.05
+        #                   trades=1269 win=43.5 sharpe=0.69
         Inputs = @{
-            InpModelFile = 'EA2027_N01.onnx'; InpMinProb = 0.40
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N01.onnx'; InpMinProb = 0.40
             InpAllowLong = $true; InpAllowShort = $false
             InpSlAtr = 2.0; InpTpAtr = 3.0
             InpRiskPct = 1.0; InpMaxSpreadPoints = 0

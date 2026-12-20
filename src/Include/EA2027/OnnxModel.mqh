@@ -54,6 +54,27 @@ public:
       return true;
    }
 
+   // Load a .onnx model from an in-memory byte buffer (e.g. a model compiled
+   // into the EA via OnnxModelData.mqh). This is the deterministic path for
+   // the strategy tester, where agent sandboxes reset MQL5\Files at run start.
+   bool LoadFromBuffer(const uchar &model[], const uint flags = ONNX_DEFAULT)
+   {
+      Release();
+      m_file = "<buffer>";
+      m_handle = OnnxCreateFromBuffer(model, flags);
+      if(m_handle == INVALID_HANDLE)
+      {
+         PrintFormat("ONNX: OnnxCreateFromBuffer failed, err=%d", GetLastError());
+         return false;
+      }
+      m_inCount  = (int)OnnxGetInputCount(m_handle);
+      m_outCount = (int)OnnxGetOutputCount(m_handle);
+      m_ready = true;
+      PrintFormat("ONNX loaded from buffer (%d bytes): %d input(s), %d output(s)",
+                  ArraySize(model), m_inCount, m_outCount);
+      return true;
+   }
+
    bool IsReady(void) const { return m_ready; }
    int  InputCount(void) const { return m_inCount; }
    int  OutputCount(void) const { return m_outCount; }
