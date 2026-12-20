@@ -22,3 +22,6 @@ desktop.ini
 
 # 本地开发笔记（不随开源仓库发布）
 .workbuddy/
+
+# WorkBuddy 媒体/画布元数据，不属于源码
+*.miora
