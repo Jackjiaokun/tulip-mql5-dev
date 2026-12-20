@@ -88,4 +88,38 @@ bool EA_ValidateInputs(const int maxSpread, const double slAtr, const double ris
    return ok;
 }
 
+// True when current broker time is inside [startHour, endHour). Overnight ranges supported.
+bool EA_IsSessionActive(const int startHour, const int endHour)
+{
+   MqlDateTime tm;
+   TimeToStruct(TimeCurrent(), tm);
+   int h = tm.hour;
+   if(startHour == endHour) return true;
+   if(startHour < endHour)  return (h >= startHour && h < endHour);
+   return (h >= startHour || h < endHour);
+}
+
+// Closed-order statistics for the current broker day.
+bool EA_DayStats(const string symbol, const ulong magic, double &profit, int &count)
+{
+   profit = 0.0;
+   count  = 0;
+   datetime dayStart = StringToTime(TimeToString(TimeCurrent(), TIME_DATE));
+   for(int i = HistoryDealsTotal() - 1; i >= 0; i--)
+   {
+      ulong ticket = HistoryDealSelect(i);
+      if(ticket == 0) continue;
+      if(HistoryDealGetString(ticket, DEAL_SYMBOL) != symbol) continue;
+      if((long)HistoryDealGetInteger(ticket, DEAL_MAGIC) != (long)magic) continue;
+      if((datetime)HistoryDealGetInteger(ticket, DEAL_TIME) < dayStart) continue;
+      long entry = HistoryDealGetInteger(ticket, DEAL_ENTRY);
+      if(entry != DEAL_ENTRY_OUT && entry != DEAL_ENTRY_INOUT) continue;
+      profit += HistoryDealGetDouble(ticket, DEAL_PROFIT);
+      profit += HistoryDealGetDouble(ticket, DEAL_SWAP);
+      profit += HistoryDealGetDouble(ticket, DEAL_COMMISSION);
+      count++;
+   }
+   return true;
+}
+
 #endif // __EA2027_FRAMEWORK_MQH__

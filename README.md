@@ -61,6 +61,23 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 - 编译成功会在源码同目录生成 `.ex5`；编译日志在 `logs\compile_<名称>.log`。
 - 回测报告自动从终端数据目录复制到 `reports\`，临时 ini 保留在 `work\`。
 
+## 黄金 EA：GoldTrendPullbackEA
+
+策略逻辑：H1 用 EMA50/EMA200 + ADX(14) 判定趋势方向与强度；M15 等待价格回踩 EMA20 并收出反向信号 K 线入场；ATR(14) 计算止损止盈；支持移动止损、保本、点差过滤、交易时段过滤、每日最大亏损与每日最大笔数限制。
+
+```powershell
+# 编译
+.\scripts\compile.ps1 -File GoldTrendPullbackEA.mq5
+
+# 回测（先生成配置，再正式运行）
+.\scripts\backtest.ps1 -Expert 'EA2027\GoldTrendPullbackEA' -Symbol XAUUSD -Period M15 `
+    -From 2025.01.01 -To 2025.12.31 -Inputs @{InpRiskPct=0.5;InpMaxSpreadPoints=250} -DryRun
+.\scripts\backtest.ps1 -Expert 'EA2027\GoldTrendPullbackEA' -Symbol XAUUSD -Period M15 `
+    -From 2025.01.01 -To 2025.12.31 -Inputs @{InpRiskPct=0.5;InpMaxSpreadPoints=250}
+```
+
+适用品种：`XAUUSD` 及含 `XAU` / `GOLD` 的券商变体（由 `InpSymbolWhitelist` 控制）。默认交易时段 7:00–21:00（券商时间），可按需关闭。
+
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；回测配置生成正常。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；模板 EA、SmokeEA 与 GoldTrendPullbackEA 编译成功（0 errors, 0 warnings）；回测配置生成正常。
