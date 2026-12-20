@@ -22,3 +22,4 @@
 - MQL5 没有 `MathTanH` 依赖时可用自实现 `TanhFast()`（±10 截断 + exp）；滚动 ATR 必须先存 TR 数组再滑动求和，避免 `close[i-15]` 在 i=14 越界。
 - I05 VolumeProfile 属于成交量分布类指标，不用 GPU：用 tick volume 代理流动性（XAUUSD 无真实交易所量），按已收 K 线滚动分箱算 POC/VAH/VAL，信号分"接受突破"与"拒绝反转"两种模式；`ArraySetAsSeries(tick_volume,false)` 后才能按时间正序索引。
 - I06 神经指标：`scripts/train_i06.py` 用 CUDA 训练 10-8-1 MLP → 导出 MQL5 static const 数组到 `src/Include/EA2027/I06Model.mqh` → 指标本地前向推理。训练标签要用价格单位收益除以 ATR，不能用相对收益除绝对 ATR；小网络+正则+短训练才不过拟合。指标内 H4 方向用 `FindLastLe` 对齐，ADX 用 iADX 句柄。当前样本外边缘很弱，仅研究用途。
+- 项目对外名称固定为「郁金香MQL5开发」，品牌主体「郁金香金融科技（Tulip FinTech）」；商业标识在 `assets/brand/`（SVG，README 顶部引用）。内部目录/源码编号仍沿用 EA2027。GitHub 仓库尚未创建：用户给的 token 无效（401），后续拿到有效 token 时创建仓库名 `郁金香MQL5开发` 并推送 master。任何 token 都不要写入仓库文件。
