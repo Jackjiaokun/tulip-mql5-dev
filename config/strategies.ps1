@@ -139,5 +139,22 @@ $Strategies = @(
             InpAllowLong = $true; InpAllowShort = $true
             InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G12'
+        Expert = 'EA2027\EA2027_G12_GoldTripleStrategy'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''                       # no HTML report by request; metrics printed to console
+        NoReport = $true
+        # Final metrics: net=2453.26 ret%=24.53 pf=1.99 dd=887.11 trades=59 win=40.68
+        Inputs = @{
+            InpMinVotes = 2; InpH4Direction = $true; InpH4EmaPeriod = 200
+            InpUseM15Confirm = $true; InpM15ConfirmMode = 0
+            InpEnableIchimoku = $true; InpEnableDonchian = $true; InpEnablePullback = $true
+            InpAllowLong = $true; InpAllowShort = $false
+            InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )
