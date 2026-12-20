@@ -68,8 +68,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 | EA2027-G01 | GoldTrendPullback | H1 趋势 + M15 回调入场 | `src\Experts\EA2027\EA2027_G01_GoldTrendPullback.mq5` |
 | EA2027-G02 | GoldSessionBreakout | 亚洲区间突破 + H1 趋势过滤 | `src\Experts\EA2027\EA2027_G02_GoldSessionBreakout.mq5` |
 | EA2027-G03 | GoldMeanReversion | H1 震荡过滤 + M15 布林/RSI 反转 | `src\Experts\EA2027\EA2027_G03_GoldMeanReversion.mq5` |
+| EA2027-G04 | GoldMomentumScalp | M5 动量剥头皮，高频 + 大手数 | `src\Experts\EA2027\EA2027_G04_GoldMomentumScalp.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -121,8 +122,28 @@ H1 用 EMA50/EMA200 + ADX(14) 判定趋势方向与强度；M15 等待价格回�
 - 仅 **37 笔**交易，胜率 43.24%（买入 9 / 卖出 28）
 - 报告：`reports\EA2027_EA2027_G03_GoldMeanReversion_XAUUSD_M15_20261220_202354.htm`
 
+### EA2027-G04 GoldMomentumScalp（加大交易量）
+
+按"更高频次 + 更大敞口"配置：M5 EMA9/21 交叉入场，H1 EMA200 与 H1 ADX(14) ≥ 20 过滤逆势和震荡；交易时段 7:00–21:00（券商时间）；每日最多 **10 笔**（前三个为 2 笔）、日内亏损容忍 5%、固定手数 **0.20**（前三个为 0.10）、点差上限 **300 点**。RSI 过滤默认关闭（实测该过滤会把所有交叉信号吃掉）；止损 1.0×ATR、止盈 2.0×ATR，并自动放宽到券商最小止损距离。风险百分比定稿为 **0.5%/笔**：用 1%/笔 时交易量更大但净亏 86%，不可接受。
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G04_GoldMomentumScalp.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G04_GoldMomentumScalp' -Symbol XAUUSD -Period M5 `
+    -From 2021.10.15 -To 2026.10.09 -Inputs @{InpUseRsiFilter=$false;InpUseSession=$true; `
+      InpUseTrendFilter=$true;InpAllowSell=$true;InpStartHour=7;InpEndHour=21; `
+      InpMinADX=20.0;InpSlAtr=1.0;InpTpAtr=2.0;InpRiskPct=0.5;InpMaxSpreadPoints=300}
+```
+
+定稿回测（XAUUSD / M5 / 2021-10-15 至 2026-10-09 / 入金 10,000 / 历史质量 98%）：
+- 净盈利 **-544.50（-5.45%）**，盈利因子 **0.99**，预期收益 -0.14
+- 最大净值回撤 **5,083.06（40.10%）**
+- **4,020 笔**交易，胜率 **46.02%**（买入 2,402 / 卖出 1,618）
+- 报告：`reports\EA2027_EA2027_G04_GoldMomentumScalp_XAUUSD_M5_20261220_204234.htm`
+
+**结论**：G04 实现了"加大交易量"的目标（4,020 笔，是 G01 的 2 倍多），但 M5 均线交叉在黄金上没有稳定正期望，定稿参数也只是接近盈亏平衡、回撤偏高。它目前应作为**高频研究/参数优化底架**，不建议直接实盘。
+
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01、G02、G03、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；三个编号 EA 均完成约 5 年同周期回测。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01、G02、G03、G04、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；四个编号 EA 均完成约 5 年同周期回测。
 
-三个 EA 均为默认参数、未做优化。G01 盈利因子 1.08、G02 盈利因子 1.05，策略边际都偏薄，且 G02 回撤达 17.78%；G03 盈利因子 1.23、回撤仅 4.73%，但 5 年只有 37 笔交易，样本量不足以支撑统计结论。实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+G01 盈利因子 1.08、G02 盈利因子 1.05，策略边际都偏薄，且 G02 回撤达 17.78%；G03 盈利因子 1.23、回撤仅 4.73%，但 5 年只有 37 笔交易，样本量不足以支撑统计结论；G04 交易量最大但盈利因子 0.99、回撤 40.10%，只适合继续优化。实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。

@@ -52,6 +52,14 @@ double EA_LotFromRisk(const string symbol, const double riskPct, const double sl
    return EA_NormalizeLot(symbol, riskMoney / lossPerLot);
 }
 
+// Broker minimum stop/freeze distance in points.
+int EA_MinStopPoints(const string symbol)
+{
+   long stops  = SymbolInfoInteger(symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   long freeze = SymbolInfoInteger(symbol, SYMBOL_TRADE_FREEZE_LEVEL);
+   return (int)MathMax(stops, freeze);
+}
+
 // Respect broker stop/freeze levels.
 bool EA_ValidStops(const string symbol, const double slPoints, const double tpPoints)
 {
