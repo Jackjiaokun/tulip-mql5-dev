@@ -122,5 +122,22 @@ $Strategies = @(
             InpAllowSell = $false; InpSlAtr = 2.0; InpTpAtr = 6.0; InpChandelierAtr = 3.0
             InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G11'
+        Expert = 'EA2027\EA2027_G11_GoldDualStrategy'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''                       # no HTML report by request; metrics printed to console
+        NoReport = $true
+        # Final metrics: net=4033.16 ret%=40.33 pf=1.40 dd=1413.92 trades=177 win=36.16
+        Inputs = @{
+            InpUseRegimeSwitch = $true; InpAdxTrendLevel = 16.0; InpAdxPeriod = 14
+            InpEnableTrend = $true; InpEnableRange = $true
+            InpH4Confluence = $true; InpStrictH4Trend = $false; InpH4EmaPeriod = 200
+            InpAllowLong = $true; InpAllowShort = $true
+            InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )

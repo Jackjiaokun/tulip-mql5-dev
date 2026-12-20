@@ -20,12 +20,17 @@ foreach ($s in $Strategies) {
     if ($Only -and ($Only -notcontains $s.Name)) { continue }
 
     if ($Existing) {
+        if ($s.NoReport) { continue }   # strategy intentionally has no HTML report
         $reportPath = Join-Path $Workspace ("reports\" + $s.Report)
         if (-not (Test-Path -LiteralPath $reportPath -PathType Leaf)) {
             Write-Host ("MISSING REPORT: {0}" -f $s.Name)
             continue
         }
     } else {
+        if ($s.NoReport) {
+            Write-Host ("SKIP (NoReport): {0} - run backtest.ps1 -NoReport directly for console metrics" -f $s.Name)
+            continue
+        }
         $out = & (Join-Path $PSScriptRoot 'backtest.ps1') `
             -Expert $s.Expert -Symbol $Symbol -Period $s.Timeframe `
             -From $s.From -To $s.To -Inputs $s.Inputs

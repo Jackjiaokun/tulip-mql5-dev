@@ -10,7 +10,8 @@ param(
     [string]$Server,
     [int]$Model = 1,
     [double]$Deposit = 10000,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$NoReport
 )
 
 $ErrorActionPreference = 'Stop'
@@ -65,7 +66,19 @@ $reportFile = Get-ChildItem -LiteralPath $dataPath -Filter "$report.htm" -Recurs
 if (-not $reportFile) {
     $reportFile = Get-ChildItem -LiteralPath $terminalPath -Filter "$report.htm" -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
 }
-if ($reportFile) {
+if ($NoReport) {
+    # Parse key metrics from the terminal's temporary report, then discard the HTML.
+    if ($reportFile) {
+        $metrics = & (Join-Path $PSScriptRoot 'parse_report.ps1') -Path $reportFile.FullName
+        Write-Host ("Metrics: net={0} ret%={1} pf={2} dd={3} trades={4} win={5}" -f `
+            $metrics.NetProfit, $metrics.ReturnPct, $metrics.ProfitFactor, `
+            $metrics.MaxEquityDD, $metrics.Trades, $metrics.WinRate)
+        Remove-Item -LiteralPath $reportFile.FullName -Force -ErrorAction SilentlyContinue
+        Write-Host "NoReport: temporary HTML report discarded."
+    } else {
+        Write-Host "NoReport: report file not found; no metrics parsed."
+    }
+} elseif ($reportFile) {
     $destDir = Join-Path $Workspace 'reports'
     Copy-Item -LiteralPath $reportFile.FullName -Destination (Join-Path $destDir ($report + '.htm')) -Force
     Write-Host ("Report: {0}" -f (Join-Path $destDir ($report + '.htm')))
