@@ -7,18 +7,26 @@
 ```
 D:\2027ea
 ├─ config\env.ps1              终端映射与当前终端（切换终端只改这里）
+├─ config\strategies.ps1       G01-G08 标准回测参数注册表
 ├─ config\backtest.ini.template 回测配置模板
+├─ config\g08_params.csv       CUDA GPU 优化输出参数
 ├─ scripts\
 │   ├─ env-check.ps1           环境自检
 │   ├─ new-ea.ps1              从模板创建新 EA
 │   ├─ sync.ps1                源码同步到终端数据目录
 │   ├─ compile.ps1             调用 MetaEditor 编译（自动先同步）
-│   └─ backtest.ps1            生成 ini 并启动策略测试器
+│   ├─ backtest.ps1            生成 ini 并启动策略测试器
+│   ├─ parse_report.ps1        回测 HTML 报告解析为指标
+│   ├─ backtest_all.ps1        按注册表批量回测并汇总 CSV
+│   ├─ lint.ps1                EA 静态规范检查
+│   ├─ run.ps1                 统一命令入口
+│   └─ gpu_optimize_g08.py     PyTorch CUDA 参数优化
 ├─ src\Experts\EA2027\         EA 源码（.mq5）
 ├─ src\Include\EA2027\         公共库（.mqh）
 ├─ src\Indicators\EA2027\      自定义指标
 ├─ src\Scripts\EA2027\         自定义脚本
 ├─ reports\                    回测报告
+├─ reports\summary.csv         八个策略回测指标汇总
 ├─ logs\                       编译日志
 └─ work\                       临时配置/草稿
 ```
@@ -46,6 +54,30 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\scripts\backtest.ps1 -Expert 'EA2027\MyEA' -Symbol XAUUSD -Period H1 `
     -From 2025.01.01 -To 2025.12.31 -Inputs @{InpRiskPct=0.5}
 ```
+
+## 统一工具链
+
+所有命令都可通过 `run.ps1` 进入，也可以直接调用具体脚本：
+
+```powershell
+# 环境自检 / 编译 / 静态检查
+.\scripts\run.ps1 -Command check
+.\scripts\run.ps1 -Command compile
+.\scripts\run.ps1 -Command lint
+
+# 按注册表回测单个策略（G01-G08）
+.\scripts\run.ps1 -Command backtest -Name G08
+
+# 批量回测全部策略并汇总；-Existing 只解析已有报告，不重跑
+.\scripts\run.ps1 -Command all -Existing -OutputCsv .\reports\summary.csv
+.\scripts\run.ps1 -Command all -Compile -OutputCsv .\reports\summary.csv
+
+# 解析单个报告 / 重新跑 CUDA 参数优化
+.\scripts\run.ps1 -Command report -Report .\reports\xxx.htm
+.\scripts\run.ps1 -Command gpu
+```
+
+`config\strategies.ps1` 是 G01-G08 回测参数的唯一来源；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
 
 ## 切换终端
 

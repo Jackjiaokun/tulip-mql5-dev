@@ -9,6 +9,7 @@ reports/*
 logs/*
 work/*
 !reports/.gitkeep
+!reports/summary.csv
 !logs/.gitkeep
 !work/.gitkeep
 

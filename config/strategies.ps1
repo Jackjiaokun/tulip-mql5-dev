@@ -1,0 +1,98 @@
+# Canonical backtest registry for EA2027 numbered strategies.
+# Dot-source this file; each entry drives scripts\backtest.ps1 and report parsing.
+
+$Workspace = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+
+$Strategies = @(
+    @{
+        Name = 'G01'
+        Expert = 'EA2027\EA2027_G01_GoldTrendPullback'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G01_GoldTrendPullback_XAUUSD_M15_20261220_201627.htm'
+        Inputs = @{ InpRiskPct = 0.5; InpMaxSpreadPoints = 250; InpMaxTradesPerDay = 2; InpMaxDailyLossPct = 3.0 }
+    },
+    @{
+        Name = 'G02'
+        Expert = 'EA2027\EA2027_G02_GoldSessionBreakout'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G02_GoldSessionBreakout_XAUUSD_M15_20261220_201740.htm'
+        Inputs = @{ InpRiskPct = 0.5; InpMaxSpreadPoints = 250 }
+    },
+    @{
+        Name = 'G03'
+        Expert = 'EA2027\EA2027_G03_GoldMeanReversion'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G03_GoldMeanReversion_XAUUSD_M15_20261220_202354.htm'
+        Inputs = @{ InpRiskPct = 0.5; InpMaxSpreadPoints = 250 }
+    },
+    @{
+        Name = 'G04'
+        Expert = 'EA2027\EA2027_G04_GoldMomentumScalp'
+        Timeframe = 'M5'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G04_GoldMomentumScalp_XAUUSD_M5_20261220_204234.htm'
+        Inputs = @{
+            InpUseRsiFilter = $false; InpUseSession = $true; InpUseTrendFilter = $true
+            InpAllowSell = $true; InpStartHour = 7; InpEndHour = 21
+            InpMinADX = 20.0; InpSlAtr = 1.0; InpTpAtr = 2.0
+            InpRiskPct = 0.5; InpMaxSpreadPoints = 300
+        }
+    },
+    @{
+        Name = 'G05'
+        Expert = 'EA2027\EA2027_G05_GoldTrendPro'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G05_GoldTrendPro_XAUUSD_M15_20261220_205614.htm'
+        Inputs = @{
+            InpMaxSpreadPoints = 0; InpRiskPct = 1.0; InpFixedLot = 0.20
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
+    },
+    @{
+        Name = 'G06'
+        Expert = 'EA2027\EA2027_G06_GoldDonchianTrend'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G06_GoldDonchianTrend_XAUUSD_H1_20261220_210455.htm'
+        Inputs = @{
+            InpDonchianPeriod = 20; InpUseTrendFilter = $true; InpSlAtr = 2.0
+            InpTpAtr = 6.0; InpChandelierAtr = 3.0; InpRiskPct = 1.0
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
+    },
+    @{
+        Name = 'G07'
+        Expert = 'EA2027\EA2027_G07_GoldH4TrendRide'
+        Timeframe = 'H4'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G07_GoldH4TrendRide_XAUUSD_H4_20261220_211019.htm'
+        Inputs = @{
+            InpDonchianPeriod = 20; InpUseTrendFilter = $true; InpSlAtr = 2.0
+            InpTpAtr = 6.0; InpChandelierAtr = 3.0; InpRiskPct = 1.0
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
+    },
+    @{
+        Name = 'G08'
+        Expert = 'EA2027\EA2027_G08_GpuDonchian'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = 'EA2027_EA2027_G08_GpuDonchian_XAUUSD_H1_20261220_213048.htm'
+        Inputs = @{
+            InpUseTrendFilter = $true; InpRiskPct = 1.0
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
+    }
+)
