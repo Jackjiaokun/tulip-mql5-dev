@@ -89,7 +89,7 @@ bool EA_HasPosition(const string symbol, const ulong magic)
 bool EA_ValidateInputs(const int maxSpread, const double slAtr, const double riskPct, const double fixedLot)
 {
    bool ok = true;
-   if(maxSpread <= 0)    { Print("Invalid InpMaxSpreadPoints"); ok = false; }
+   if(maxSpread < 0)     { Print("Invalid InpMaxSpreadPoints"); ok = false; }
    if(slAtr <= 0.0)      { Print("Invalid InpSlAtr"); ok = false; }
    if(riskPct < 0.0 || riskPct > 10.0) { Print("InpRiskPct out of range 0..10"); ok = false; }
    if(fixedLot <= 0.0)   { Print("Invalid InpFixedLot"); ok = false; }
