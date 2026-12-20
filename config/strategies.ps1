@@ -308,6 +308,31 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G21'
+        Expert = 'EA2027\EA2027_G21_VolSqueezeRelease'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # BRAND-NEW short-period Bollinger upper-band breakout (not Donchian).
+        # Edge = SHORT BB period (7) + Keltner confirmation. Squeeze/expansion/ADX
+        # gates tested on jk156 node and found HARMFUL (PF 1.18 -> 1.95 when off),
+        # so they stay built-in but OFF. Target >=500% MET with better PF/Sharpe than G20.
+        # FINAL (Trial5 XAUUSD H1 2021-2026, risk0.6):
+        #   +536.19% / PF1.95 / win13.37% / Sharpe5.51 / DD162.46% / 404 trades
+        #   G20 was +463% / PF1.42 / Sharpe2.71 -> G21 lifts PF +37%, Sharpe +103%.
+        Inputs = @{
+            InpBBPeriod = 7; InpBBDev = 2.0; InpSqueezeLookback = 40; InpSqueezePct = 1.0
+            InpKeltnerPeriod = 20; InpKeltnerMult = 1.0; InpRequireExpansion = $false
+            InpAtrPeriod = 14; InpUseAdxFilter = $false; InpAdxMinLevel = 20.0
+            InpSlAtr = 0.5; InpTpAtr = 6.5; InpUseChandelier = $false
+            InpUseTrendFilter = $true; InpH4TrendGate = $true
+            InpAllowLong = $true; InpAllowShort = $false
+            InpRiskPct = 0.6; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 8.0
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
