@@ -31,7 +31,7 @@ foreach ($pair in $pairs) {
 
 # Sync all CUDA/GPU parameter CSVs (g08, g15, ...) into every location the
 # tester sandbox may read from: terminal data Files, common Files, and each agent.
-foreach ($gpuName in @('g08_params.csv', 'g15_params.csv')) {
+foreach ($gpuName in @('g08_params.csv', 'g15_params.csv', 'g16_params.csv', 'i03_params.csv')) {
     $gpuConfig = Join-Path $Workspace ('config\' + $gpuName)
     if (-not (Test-Path -LiteralPath $gpuConfig -PathType Leaf)) { continue }
     $filesDir = Join-Path $dataPath 'MQL5\Files'

@@ -209,5 +209,21 @@ $Strategies = @(
             InpAllowLong = $true; InpAllowShort = $false; InpH4ShortGate = $true
             InpRiskPct = 0.8; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G16'
+        Expert = 'EA2027\EA2027_G16_GpuAdaptiveTrend'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # Final metrics: net=21671.7 ret%=216.72 pf=1.26 dd=5497.3 trades=727 win=24.35 sharpe=2.09
+        # GPU 4D-tensor (468 combos) + CPU walk-forward (6 folds) params: period=18 sl=1 tp=4.
+        Inputs = @{
+            InpUseGpuParams = $true; InpUseTrendFilter = $true
+            InpAllowLong = $true; InpAllowShort = $false; InpH4ShortGate = $true
+            InpRiskPct = 1.0; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )

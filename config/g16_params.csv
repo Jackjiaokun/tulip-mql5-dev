@@ -1,0 +1,2 @@
+donchian,sl_atr,tp_atr,gpu_total_atr,cpu_walk_total,worst_fold,pos_folds,source
+18,1.0,4.0,13195.0,170.66,-85.69,3,cuda_4d_tensor_cpu_walkforward_xauusd_h1
