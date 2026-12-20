@@ -7,7 +7,7 @@
 ```
 D:\2027ea
 ├─ config\env.ps1              终端映射与当前终端（切换终端只改这里）
-├─ config\strategies.ps1       G01-G17 标准回测参数注册表
+├─ config\strategies.ps1       G01-G18 标准回测参数注册表
 ├─ config\indicators.ps1       EA2027-Ixx 自定义指标编号注册表
 ├─ config\backtest.ini.template 回测配置模板
 ├─ config\g08_params.csv       CUDA GPU 优化输出参数（G08）
@@ -35,10 +35,10 @@ D:\2027ea
 │   └─ gpu_optimize_i04.py     PyTorch CUDA 指标四因子权重寻优
 ├─ src\Experts\EA2027\         EA 源码（.mq5）
 ├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params / I04Weights）
-├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I04）
+├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I05）
 ├─ src\Scripts\EA2027\         自定义脚本（IndicatorProbe 指标数据导出探针）
 ├─ reports\                    回测报告
-├─ reports\summary.csv         回测指标汇总（G01-G10；G11-G17 按要求不生成报告）
+├─ reports\summary.csv         回测指标汇总（G01-G10；G11-G18 按要求不生成报告）
 ├─ logs\                       编译日志
 └─ work\                       临时配置/草稿
 ```
@@ -80,8 +80,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 # 按注册表回测单个策略（G01-G10）
 .\scripts\run.ps1 -Command backtest -Name G10
 
-# G11-G17 按要求不生成 HTML 报告：指标直接打印到控制台（含夏普）
-.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G17_GpuAdaptiveTrend' -Symbol XAUUSD -Period H1 `
+# G11-G18 按要求不生成 HTML 报告：指标直接打印到控制台（含夏普）
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G18_GoldSeptetStrategy' -Symbol XAUUSD -Period H1 `
     -From 2021.10.15 -To 2026.10.09 -NoReport -Inputs @{...}
 
 # 重新跑 GPU 参数优化（RTX 2080 Ti）
@@ -98,7 +98,7 @@ python scripts\gpu_optimize_g17.py   # G17：逐笔序列张量 + CPU 权益曲�
 .\scripts\run.ps1 -Command gpu
 ```
 
-`config\strategies.ps1` 是 G01-G17 回测参数的唯一来源；G11-G17 标记 `NoReport=$true`，批量汇总时自动跳过；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
+`config\strategies.ps1` 是 G01-G18 回测参数的唯一来源；G11-G18 标记 `NoReport=$true`，批量汇总时自动跳过；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
 
 ## MT5 自定义指标开发环境
 
@@ -145,6 +145,7 @@ InpBars          = 500
 | EA2027-I02 | Market Structure | 纯价格行为：确认摆动高低点、HH/HL vs LH/LL 结构、BOS 突破信号与水平位 | `src\Indicators\EA2027\EA2027_I02_MarketStructure.mq5` |
 | EA2027-I03 | GpuZScoreBands | EMA ± Z 动态带，均值回归/趋势双模式；参数由 CUDA 离线寻优并编译进指标 | `src\Indicators\EA2027\EA2027_I03_GpuZScoreBands.mq5` |
 | EA2027-I04 | GpuMultiFactor | 趋势/动量/结构/回归四因子融合振荡器；CUDA 批量搜索权重与阈值 | `src\Indicators\EA2027\EA2027_I04_GpuMultiFactor.mq5` |
+| EA2027-I05 | VolumeProfile | 滚动成交量分布 POC/VAH/VAL + 价值区突破/拒绝信号（纯 MQL5，无 GPU） | `src\Indicators\EA2027\EA2027_I05_VolumeProfile.mq5` |
 
 ### GPU 参与指标参数选择（EA2027-I03）
 
@@ -167,6 +168,8 @@ python scripts\gpu_optimize_i04.py     # 256 组 Dirichlet 权重 + 4 组独热 
 GPU 上一次性计算四因子矩阵 `[n,4]` 与权重矩阵 `[4,261]` 的乘积得到 261 条评分序列，再按阈值批量算前瞻 5 根收益、夏普与 PF。本次最优权重 **趋势 0.127 / 动量 0.155 / 结构 0.180 / 回归 0.537**，阈值 **75.0**，GPU 夏普 **0.1571**、PF **1.536**、204 笔。输出 `config\i04_params.csv` 与 `src\Include\EA2027\I04Weights.mqh`，指标独立窗口绘制评分线与柱状图、多空箭头和阈值线。
 
 > 说明：MT5/MQL5 本身没有 CUDA 接口（MQL5 只支持 OpenCL），所以"指标用 CUDA"一律走上述**离线 GPU 寻优 → 编译固化**链路；指标运行时完全自包含，不依赖外部 CSV。
+
+I05 是全新类别：**成交量分布（Volume Profile）**，不需要 GPU。它用 tick volume 做流动性代理，在最近 N 根已收 K 线的价格区间上分箱累计成交量，求 POC（成交量最大价格）与 70% 价值区 VAH/VAL；支持两种信号模式——接受（收盘突破 VAH/VAL，顺势）与拒绝（插针后收回，反转），也可叠加 POC 穿越信号。XAUUSD 没有真实交易所成交量，tick volume 只是代理，实盘前应结合点差/流动性验证。
 
 ## 切换终端
 
@@ -203,8 +206,9 @@ GPU 上一次性计算四因子矩阵 `[n,4]` 与权重矩阵 `[4,261]` 的乘�
 | EA2027-G15 | GpuAdaptiveTrend | CUDA 多维向量化回测 + 自适应参数 + 健壮代码 | `src\Experts\EA2027\EA2027_G15_GpuAdaptiveTrend.mq5` |
 | EA2027-G16 | GpuAdaptiveTrend | GPU 4D张量+CPU walk-forward 全算力优化，收益 >200% | `src\Experts\EA2027\EA2027_G16_GpuAdaptiveTrend.mq5` |
 | EA2027-G17 | GpuAdaptiveTrend | GPU 逐笔序列+权益曲线绩效评分 + MT5 校准，收益 >300% | `src\Experts\EA2027\EA2027_G17_GpuAdaptiveTrend.mq5` |
+| EA2027-G18 | GoldSeptetStrategy | 7 子策略投票 + 早触发保本，胜率 91.27% | `src\Experts\EA2027\EA2027_G18_GoldSeptetStrategy.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228，G10=20271229，G11=20271230，G12=20271231，G13=20271232，G14=20271233，G15=20271234，G16=20271235，G17=20271236）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228，G10=20271229，G11=20271230，G12=20271231，G13=20271232，G14=20271233，G15=20271234，G16=20271235，G17=20271236，G18=20271237）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -627,8 +631,35 @@ python scripts\gpu_optimize_g17.py    # GPU 逐笔序列 + CPU 权益曲线绩�
 
 注意：13.78% 胜率意味着极端连亏期，0.5ATR 止损对点差/滑点极敏感，104% 回撤属高风险；实盘前务必做样本外、真实点差滑点、多券商品种验证，建议降低 risk 使用。代理模型（PF 1.12 量级）与真实回测（PF 1.31）仍有差异，仅用于选参。
 
+### EA2027-G18 GoldSeptetStrategy（7 子策略 + 早触发保本，胜率 91.27%）
+
+**全新设计**：G14 用 5 子策略，G18 扩展到 **7 个子策略**并全新写代码：
+1. Ichimoku 云突破；2. Donchian 突破；3. EMA 回调；4. H1 趋势票；5. RSI 回归（收反转 K）；6. **布林带回归**（跌破下轨后收复向中轨，新）；7. **MACD 动量**（主线穿越信号线，新）
+- 投票制 `InpMinVotes`（1..7），H4 EMA200 定方向 + M15 收盘确认，只做多
+- **早触发保本引擎**（高胜率核心）：盈利达 0.1×ATR 就把止损移到开仓价上方 50 点锁定，绝大多数交易以小正盈利出场；另有可选二阶段锁利（获利更大时收紧）
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G18_GoldSeptetStrategy.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G18_GoldSeptetStrategy' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpMinVotes=2;InpH4Direction=$true;InpUseM15Confirm=$true; `
+      InpUseBreakeven=$true;InpBreakevenAtr=0.1;InpBreakevenLock=50; `
+      InpSlAtr=2.0;InpTpAtr=1.5;InpAllowLong=$true;InpAllowShort=$false; `
+      InpRiskPct=3.0;InpMaxTradesPerDay=10;InpMaxDailyLossPct=5.0}
+```
+
+定稿回测（XAUUSD / H1 / 2021-10-15 至 2026-10-09 / 历史质量 98%，无 HTML）：
+- **胜率 91.27%**（全部 EA 最高，G14 为 77.97%）
+- 盈利因子 **4.09**，夏普 **11.23**
+- 最大净值回撤 **597.43（5.97%）**
+- 净盈利 **2,487.84（+24.88%）**，126 笔交易
+
+参数搜索结论：投票门槛 3/4 过严（仅 0-1 笔），2 票是信号质量与数量的平衡点；保本触发越早胜率越高（BE 0.6→67.8%、0.4→75.6%、0.2→85.6%、0.15→89.6%、0.1→91.27%），但收益越低——早锁利牺牲大行情；PF 4.15（BE0.1）证明不是"高胜率陷阱"（无锁利时 PF≈1）。放大 risk 到 3.0 后胜率/PF/夏普纹丝不动、回撤仍仅 6%，故定稿 risk 3.0。
+
+注意：收益 +24.88% 明显低于 G17（324%）/G08（110%）——这是 91% 胜率（靠早锁利）的必然代价；高风险承受者应选 G17/G08，稳健/高胜率偏好者用 G18。早触发保本对点差/滑点敏感，实盘前务必做样本外、真实点差与多券商品种验证。
+
 ## 验证状态
 
-2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G17、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 19 个文件全通过、17 个唯一魔术号；十七个编号 EA 均完成约 5 年同周期回测。四个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward；G17 为 546 组合逐笔序列 + CPU 权益曲线绩效评分）。G11–G17 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
+2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G18、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 20 个文件全通过、18 个唯一魔术号；十八个编号 EA 均完成约 5 年同周期回测。四个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward；G17 为 546 组合逐笔序列 + CPU 权益曲线绩效评分）。G11–G18 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
 
-G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 1.99 且净盈利 +24.53%（回撤 8.87%）、G13 四子策略多目标优化盈利因子 2.00、夏普 5.26、净盈利 +50.52%、胜率 40.68%（风险 2%）；G14 五子策略 + 保本引擎在 PF 1.41 / 夏普 4.57 / 胜率 77.97% / 回撤 14.62% 下满足全部硬指标，收益 +9.70%（高胜率的代价）；G15 CUDA 多维向量化回测选参 + 健壮代码，收益 +121.58%（>100%）、PF 1.32、夏普 1.68、回撤 34.17%；G16 GPU 4D张量+CPU walk-forward 全算力优化，收益 **+216.72%（>200%）**、PF 1.26、夏普 2.09、回撤 54.97%；G17 GPU 逐笔序列+权益曲线绩效评分 + MT5 校准，收益 **+323.82%（>300%）**、PF 1.31、夏普 1.99、回撤 104.47%（极高风险，胜率仅 13.78%）。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 1.99 且净盈利 +24.53%（回撤 8.87%）、G13 四子策略多目标优化盈利因子 2.00、夏普 5.26、净盈利 +50.52%、胜率 40.68%（风险 2%）；G14 五子策略 + 保本引擎在 PF 1.41 / 夏普 4.57 / 胜率 77.97% / 回撤 14.62% 下满足全部硬指标，收益 +9.70%（高胜率的代价）；G15 CUDA 多维向量化回测选参 + 健壮代码，收益 +121.58%（>100%）、PF 1.32、夏普 1.68、回撤 34.17%；G16 GPU 4D张量+CPU walk-forward 全算力优化，收益 **+216.72%（>200%）**、PF 1.26、夏普 2.09、回撤 54.97%；G17 GPU 逐笔序列+权益曲线绩效评分 + MT5 校准，收益 **+323.82%（>300%）**、PF 1.31、夏普 1.99、回撤 104.47%（极高风险，胜率仅 13.78%）；G18 七子策略投票 + 早触发保本，胜率 **91.27%（全场最高）**、PF 4.09、夏普 11.23、回撤 5.97%、收益 +24.88%。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。

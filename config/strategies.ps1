@@ -243,5 +243,23 @@ $Strategies = @(
             InpH4ShortGate = $true; InpRiskPct = 1.0
             InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
         }
+    },
+    @{
+        Name = 'G18'
+        Expert = 'EA2027\EA2027_G18_GoldSeptetStrategy'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # Final metrics: net=2487.84 ret%=24.88 pf=4.09 dd=597.43 trades=126 win=91.27 sharpe=11.23
+        # 7 sub-strategies voted confluence + early breakeven (0.1 ATR) = highest win rate.
+        Inputs = @{
+            InpMinVotes = 2; InpH4Direction = $true; InpUseM15Confirm = $true
+            InpUseBreakeven = $true; InpBreakevenAtr = 0.1; InpBreakevenLock = 50
+            InpSlAtr = 2.0; InpTpAtr = 1.5
+            InpAllowLong = $true; InpAllowShort = $false; InpRiskPct = 3.0
+            InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 5.0
+        }
     }
 )
