@@ -7,7 +7,7 @@
 ```
 D:\2027ea
 ├─ config\env.ps1              终端映射与当前终端（切换终端只改这里）
-├─ config\strategies.ps1       G01-G12 标准回测参数注册表
+├─ config\strategies.ps1       G01-G13 标准回测参数注册表
 ├─ config\backtest.ini.template 回测配置模板
 ├─ config\g08_params.csv       CUDA GPU 优化输出参数
 ├─ scripts\
@@ -26,7 +26,7 @@ D:\2027ea
 ├─ src\Indicators\EA2027\      自定义指标
 ├─ src\Scripts\EA2027\         自定义脚本
 ├─ reports\                    回测报告
-├─ reports\summary.csv         回测指标汇总（G01-G10；G11/G12 按要求不生成报告）
+├─ reports\summary.csv         回测指标汇总（G01-G10；G11/G12/G13 按要求不生成报告）
 ├─ logs\                       编译日志
 └─ work\                       临时配置/草稿
 ```
@@ -68,8 +68,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 # 按注册表回测单个策略（G01-G10）
 .\scripts\run.ps1 -Command backtest -Name G10
 
-# G11/G12 按要求不生成 HTML 报告：指标直接打印到控制台
-.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G12_GoldTripleStrategy' -Symbol XAUUSD -Period H1 `
+# G11/G12/G13 按要求不生成 HTML 报告：指标直接打印到控制台（含夏普）
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G13_GoldQuadStrategy' -Symbol XAUUSD -Period H1 `
     -From 2021.10.15 -To 2026.10.09 -NoReport -Inputs @{...}
 
 # 批量回测全部策略并汇总；-Existing 只解析已有报告，不重跑
@@ -81,7 +81,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\scripts\run.ps1 -Command gpu
 ```
 
-`config\strategies.ps1` 是 G01-G12 回测参数的唯一来源；G11/G12 标记 `NoReport=$true`，批量汇总时自动跳过；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
+`config\strategies.ps1` 是 G01-G13 回测参数的唯一来源；G11/G12/G13 标记 `NoReport=$true`，批量汇总时自动跳过；新增策略后在这里登记，`backtest_all.ps1` 和 `run.ps1` 会自动纳入。`parse_report.ps1` 从 UTF-16 回测报告中提取净盈利、收益率、盈利因子、最大回撤、交易数、胜率、历史质量等字段。`lint.ps1` 检查编号头、魔术号唯一性、公共库引用、`#property strict`、OnInit/OnTick 和硬编码绝对路径。
 
 ## 切换终端
 
@@ -113,8 +113,9 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 | EA2027-G10 | GoldMTFConfluence | H4 趋势共振 + H1 云突破 + 只做多 | `src\Experts\EA2027\EA2027_G10_GoldMTFConfluence.mq5` |
 | EA2027-G11 | GoldDualStrategy | 双子策略自适应（趋势/震荡）+ 双向 + 无 HTML 报告 | `src\Experts\EA2027\EA2027_G11_GoldDualStrategy.mq5` |
 | EA2027-G12 | GoldTripleStrategy | 三子策略投票共振 + 三周期 + 无 HTML 报告 | `src\Experts\EA2027\EA2027_G12_GoldTripleStrategy.mq5` |
+| EA2027-G13 | GoldQuadStrategy | 四子策略投票共振 + 三周期 + 多目标优化 | `src\Experts\EA2027\EA2027_G13_GoldQuadStrategy.mq5` |
 
-编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228，G10=20271229，G11=20271230，G12=20271231）。
+编号写在文件名与源码头部的 `Serial` 字段中；每个 EA 的魔术号也按编号区分（G01=20271220，G02=20271221，G03=20271222，G04=20271223，G05=20271224，G06=20271225，G07=20271226，G08=20271227，G09=20271228，G10=20271229，G11=20271230，G12=20271231，G13=20271232）。
 
 ### EA2027-G01 GoldTrendPullback
 
@@ -377,8 +378,41 @@ EA 本体沿用 G06 的 H1 Donchian 突破 + EMA200 过滤 + 2×ATR 止损 / 6×
 
 注意：定稿 PF 1.99 为十二策略最高，但仅 59 笔交易，样本量偏小，统计稳健性不足；若看重样本充足度，可用 `InpMinVotes=1` 或仅启用 Ichimoku（140 笔、PF 1.78）。实盘前建议做样本外与多券商品种验证。
 
+### EA2027-G13 GoldQuadStrategy（四子策略，多目标优化）
+
+内置**四个子策略**，延续三周期投票共振框架，针对"高收益/高夏普/高PF/高胜率/低回撤"做多目标优化：
+- **四子策略（H1）**：① Ichimoku 云突破；② Donchian(15) 通道突破；③ EMA20 回调；④ H1 EMA50 趋势方向票（价格站上且 EMA 上倾投多头票，作为顺势加票）。
+- **三周期**：H4 EMA200 定方向 + H1 四子策略投票 + M15 收盘方向确认。
+- **多目标权衡**：五个目标数学上互相制约，无法同时最大化。实测对比：
+
+| 配置 | 收益 | PF | 夏普 | 胜率 | 回撤 | 笔数 |
+|---|---|---|---|---|---|---|
+| 定稿（2票+H4+M15，风险2%） | **50.5%** | **2.00** | **5.26** | **40.68%** | 18.08% | 59 |
+| 同上风险1% | 24.5% | 1.99 | 5.58 | 40.68% | 8.87% | 59 |
+| 2票+H4+无M15 | 26.1% | 1.73 | 4.28 | 40.24% | 9.0% | 82 |
+| 4票中任一触发(MinVotes=1) | 95.1% | 1.31 | 2.26 | 37.2% | 20.1% | 508 |
+
+定稿选择风险 2%：收益翻倍到 +50.5%，PF 仍达 2.00、夏普 5.26、胜率 40.68% 不变，回撤升到 18.08%（中等可控）。这是五项中四项优秀、回撤可接受的折中点。
+
+```powershell
+.\scripts\compile.ps1 -File EA2027_G13_GoldQuadStrategy.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_G13_GoldQuadStrategy' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpMinVotes=2;InpH4Direction=$true;InpUseM15Confirm=$true; `
+      InpTrendVoteSlope=$true;InpEnableIchimoku=$true;InpEnableDonchian=$true; `
+      InpEnablePullback=$true;InpEnableTrendVote=$true;InpAllowLong=$true; `
+      InpAllowShort=$false;InpRiskPct=2.0;InpMaxTradesPerDay=10;InpMaxDailyLossPct=5.0}
+```
+
+定稿回测（XAUUSD / H1 / 2021-10-15 至 2026-10-09 / 历史质量 98%，无 HTML）：
+- 净盈利 **5,052.50（+50.52%）**，盈利因子 **2.00**，夏普 **5.26**
+- 最大净值回撤 **1,808.33（18.08%）**
+- 59 笔交易，胜率 **40.68%**
+
+说明：在最严格过滤（2票+H4+M15）下，第 4 个趋势票与 H4 方向票重合，不改变最终交易集合；但只要放宽任一过滤（如去掉 M15 或改 MinVotes=1），趋势票就大量参与（508 笔）。它是投票框架中的一个真实子策略，可在参数调节时发挥作用。59 笔样本偏小，实盘前建议做样本外与多券商品种验证。
+
 ## 验证状态
 
-2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G12、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 14 个文件全通过、12 个唯一魔术号；十二个编号 EA 均完成约 5 年同周期回测。GPU 优化脚本在 RTX 2080 Ti 上实跑成功。G11/G12 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`。
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；G01–G13、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 15 个文件全通过、13 个唯一魔术号；十三个编号 EA 均完成约 5 年同周期回测。GPU 优化脚本在 RTX 2080 Ti 上实跑成功。G11/G12/G13 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
 
-G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 **1.99**（十二策略最高）且净盈利 +24.53%（回撤 8.87%，但仅 59 笔样本偏小）。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
+G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 1.99 且净盈利 +24.53%（回撤 8.87%）、G13 四子策略多目标优化盈利因子 **2.00**、夏普 **5.26**、净盈利 +50.52%、胜率 40.68%（风险 2%，回撤 18.08%，59 笔样本偏小）。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。

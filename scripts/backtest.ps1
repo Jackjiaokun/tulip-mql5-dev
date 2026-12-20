@@ -70,9 +70,9 @@ if ($NoReport) {
     # Parse key metrics from the terminal's temporary report, then discard the HTML.
     if ($reportFile) {
         $metrics = & (Join-Path $PSScriptRoot 'parse_report.ps1') -Path $reportFile.FullName
-        Write-Host ("Metrics: net={0} ret%={1} pf={2} dd={3} trades={4} win={5}" -f `
+        Write-Host ("Metrics: net={0} ret%={1} pf={2} dd={3} trades={4} win={5} sharpe={6}" -f `
             $metrics.NetProfit, $metrics.ReturnPct, $metrics.ProfitFactor, `
-            $metrics.MaxEquityDD, $metrics.Trades, $metrics.WinRate)
+            $metrics.MaxEquityDD, $metrics.Trades, $metrics.WinRate, $metrics.Sharpe)
         Remove-Item -LiteralPath $reportFile.FullName -Force -ErrorAction SilentlyContinue
         Write-Host "NoReport: temporary HTML report discarded."
     } else {

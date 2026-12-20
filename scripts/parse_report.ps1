@@ -35,6 +35,7 @@ $trades    = [int](Parse-Number (Get-LabelValue '\u4EA4\u6613\u603B\u8BA1'))
 $wins      = Parse-Number (Get-LabelValue '\u76C8\u5229\u4EA4\u6613[^\r\n]*')
 $deposit   = Parse-Number (Get-LabelValue '\u521D\u59CB\u5165\u91D1')
 $quality   = Parse-Number (Get-LabelValue '\u8D28\u91CF\u5386\u53F2')
+$sharpe    = Parse-Number (Get-LabelValue '\u590F\u666E\u6BD4\u7387')
 $expert    = Get-LabelValue '\u4E13\u5BB6'
 $symbol    = Get-LabelValue '\u4EA4\u6613\u54C1\u79CD'
 $period    = Get-LabelValue '\u671F\u95F4'
@@ -58,6 +59,7 @@ $row = [pscustomobject]@{
     MaxEquityDD = $dd
     Trades     = $trades
     WinRate    = if ($trades -gt 0) { [math]::Round($wins / $trades * 100.0, 2) } else { 0.0 }
+    Sharpe     = $sharpe
     Quality    = $quality
 }
 
