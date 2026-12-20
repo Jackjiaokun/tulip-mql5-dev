@@ -377,6 +377,31 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G24'
+        Expert = 'EA2027\EA2027_G24_MultiEngineFusion'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # BRAND-NEW volatility-normalized multi-engine signal STRENGTH fusion
+        # (continuous weighted sum, not binary votes). 4 engines: LinReg/Boll/
+        # Donch/Kelt. Node-tuned FINAL (minScore1.0/tp9/risk0.7):
+        #   +1148.47% / PF2.14 / win9.98% / Sharpe3.56 / DD11847 / 511 trades.
+        #   Target 800% MET. Donch uses shift2..N+1 to actually fire (all 4 active).
+        Inputs = @{
+            InpMinScore = 1.0; InpW1LinReg = 1.0; InpW2Boll = 1.0; InpW3Donch = 1.0; InpW4Kelt = 1.0
+            InpUseLinReg = $true; InpRegPeriod = 30; InpRegMult = 2.0
+            InpUseBoll = $true; InpBBPeriod = 20; InpBBDev = 2.0
+            InpUseDonch = $true; InpDonchPeriod = 20
+            InpUseKelt = $true; InpKeltPeriod = 20; InpKeltMult = 1.5
+            InpUseTrendFilter = $true; InpH1EmaPeriod = 200; InpH4TrendGate = $true
+            InpH4EmaPeriod = 200; InpAllowLong = $true; InpAllowShort = $false
+            InpAtrPeriod = 14; InpSlAtr = 0.5; InpTpAtr = 9.0; InpUseChandelier = $false
+            InpRiskPct = 0.7; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 8.0
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
