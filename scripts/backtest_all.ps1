@@ -49,8 +49,7 @@ if ($rows.Count -eq 0) {
 }
 
 if ($OutputCsv) {
-    $exists = Test-Path -LiteralPath $OutputCsv -PathType Leaf
-    $rows | Export-Csv -LiteralPath $OutputCsv -NoTypeInformation -Encoding UTF8 -Append:$exists
+    $rows | Export-Csv -LiteralPath $OutputCsv -NoTypeInformation -Encoding UTF8 -Force
     Write-Host ("Summary: {0}" -f $OutputCsv)
 } else {
     $rows | Select-Object Report, Timeframe, NetProfit, ReturnPct, ProfitFactor, MaxEquityDD, Trades, WinRate |
