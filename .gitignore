@@ -1,0 +1,20 @@
+# 编译产物与运行产物
+*.ex5
+*.ex4
+*.log
+*.htm
+*.png
+*.gif
+reports/*
+logs/*
+work/*
+!reports/.gitkeep
+!logs/.gitkeep
+!work/.gitkeep
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+~$*

@@ -1,0 +1,28 @@
+; Backtest config template. scripts\backtest.ps1 replaces placeholders.
+; Example:
+;   .\scripts\backtest.ps1 -Expert TemplateEA -Symbol XAUUSD -Period H1 -From 2025.01.01 -To 2025.12.31
+
+[Common]
+; Uncomment and fill in to connect a specific account
+; Login=12345678
+; Server=Exness-MT5Trial5
+
+[Tester]
+Expert=__EXPERT__
+Symbol=__SYMBOL__
+Period=__PERIOD__
+Model=1
+FromDate=__FROM__
+ToDate=__TO__
+Deposit=10000
+Currency=USD
+Leverage=1:100
+ExecutionMode=0
+Optimization=0
+Visual=0
+ShutdownTerminal=1
+Report=__REPORT__
+ReplaceReport=1
+
+[TesterInputs]
+__INPUTS__

@@ -1,0 +1,66 @@
+# EA2027 开发环境
+
+一套围绕本机已有 MetaTrader 5 搭建的 EA（Expert Advisor）开发工作区：**源码在 `D:\2027ea`，编译/同步/回测全部脚本化**。默认绑定 `D:\MetaTrader 5 EXNESS`。
+
+## 目录结构
+
+```
+D:\2027ea
+├─ config\env.ps1              终端映射与当前终端（切换终端只改这里）
+├─ config\backtest.ini.template 回测配置模板
+├─ scripts\
+│   ├─ env-check.ps1           环境自检
+│   ├─ new-ea.ps1              从模板创建新 EA
+│   ├─ sync.ps1                源码同步到终端数据目录
+│   ├─ compile.ps1             调用 MetaEditor 编译（自动先同步）
+│   └─ backtest.ps1            生成 ini 并启动策略测试器
+├─ src\Experts\EA2027\         EA 源码（.mq5）
+├─ src\Include\EA2027\         公共库（.mqh）
+├─ src\Indicators\EA2027\      自定义指标
+├─ src\Scripts\EA2027\         自定义脚本
+├─ reports\                    回测报告
+├─ logs\                       编译日志
+└─ work\                       临时配置/草稿
+```
+
+## 快速开始
+
+本机 PowerShell 执行策略默认禁止脚本，命令前统一加 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`：
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+
+# 1. 环境自检
+.\scripts\env-check.ps1
+
+# 2. 新建 EA（会复制并重命名模板）
+.\scripts\new-ea.ps1 -Name MyEA
+
+# 3. 编译（默认先同步到终端数据目录；-File 指定单个，-All 编译全部）
+.\scripts\compile.ps1 -File MyEA.mq5
+.\scripts\compile.ps1 -All
+
+# 4. 回测（先 DryRun 检查 ini，再正式运行）
+.\scripts\backtest.ps1 -Expert 'EA2027\MyEA' -Symbol XAUUSD -Period H1 `
+    -From 2025.01.01 -To 2025.12.31 -Inputs @{InpRiskPct=0.5} -DryRun
+.\scripts\backtest.ps1 -Expert 'EA2027\MyEA' -Symbol XAUUSD -Period H1 `
+    -From 2025.01.01 -To 2025.12.31 -Inputs @{InpRiskPct=0.5}
+```
+
+## 切换终端
+
+编辑 `config\env.ps1` 中的 `$ActiveTerminal`，可选值：`exness`、`buddy`、`opencode`、`rose`、`prism`。
+脚本会通过 `origin.txt` 自动找到该安装对应的**用户数据目录**（MetaEditor 实际从这里读取 MQL5 源码），无需手工改路径。
+
+## 开发约定
+
+- 所有自有 EA/指标/脚本放在 `src\**\EA2027\`，不要直接改券商终端自带文件。
+- 公共库引入方式：`#include <EA2027/EAFramework.mqh>`。
+- `EAFramework.mqh` 提供：点差过滤、新 K 线判断、手数归一化、风险反推手数、止损/冻结位校验、同魔术号持仓检查、输入参数校验。
+- 模板 `TemplateEA.mq5` 使用指标句柄（iATR/iMA + CopyBuffer）、CTrade 下单、输入分组、错误处理，可直接作为生产骨架。
+- 编译成功会在源码同目录生成 `.ex5`；编译日志在 `logs\compile_<名称>.log`。
+- 回测报告自动从终端数据目录复制到 `reports\`，临时 ini 保留在 `work\`。
+
+## 验证状态
+
+2026-12-20 已验证：5 套 MT5 终端环境检查全部通过；模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings）；回测配置生成正常。
