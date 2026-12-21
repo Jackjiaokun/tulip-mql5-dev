@@ -1,0 +1,72 @@
+<svg viewBox="0 0 680 720" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>EA2027-G29 贝叶斯状态识别架构与绩效</title>
+<desc>三状态贝叶斯后验+期望Q软融合+置信度仓位：平滑的状态识别与风险调整，定稿+8031%</desc>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<style>
+.ts{font-family:var(--font-sans);font-size:12px;fill:var(--muted-foreground)}
+.th{font-family:var(--font-sans);font-size:13px;font-weight:500;fill:var(--node-text)}
+.ttl{font-family:var(--font-sans);font-size:15px;font-weight:500;fill:var(--foreground)}
+.sub{font-family:var(--font-sans);font-size:12px;fill:var(--muted-foreground)}
+.sec{font-family:var(--font-sans);font-size:14px;font-weight:500;fill:var(--foreground)}
+.num{font-family:var(--font-sans);font-size:15px;font-weight:500;fill:var(--node-text)}
+.arr{stroke:var(--muted-foreground);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:var(--card);--node-border:var(--viz-series-1);--node-text:var(--viz-series-1)}
+.c-teal{--node-bg:var(--card);--node-border:var(--viz-series-2);--node-text:var(--viz-series-2)}
+.c-amber{--node-bg:var(--card);--node-border:var(--viz-series-6);--node-text:var(--viz-series-6)}
+.c-red{--node-bg:var(--card);--node-border:var(--viz-series-8);--node-text:var(--viz-series-8)}
+.c-gray{--node-bg:var(--card);--node-border:var(--viz-series-9);--node-text:var(--foreground)}
+.c-green{--node-bg:var(--card);--node-border:var(--viz-series-7);--node-text:var(--viz-series-7)}
+</style>
+</defs>
+
+<text class="ttl" x="40" y="28">G29 全新技术：贝叶斯状态识别 + 期望 Q 软融合</text>
+<text class="sub" x="40" y="48">G28 硬状态一误判就跳变；G29 保持三状态概率分布，权重与仓位都连续变化</text>
+
+<text class="sec" x="40" y="76">新核心 1 · 贝叶斯后验滤波（带持续性 + 后验 EMA 双重平滑）</text>
+<g class="c-blue"><rect x="40" y="88" width="600" height="56" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="108" dominant-baseline="central">P(s) ∝ [persist·P_prev(s) + (1−persist)/3] × N(观测 | 状态原型)</text>
+<text class="ts" x="56" y="128" dominant-baseline="central">观测 = 卡尔曼速度/ATR + H1 四引擎强度；三状态 = 弱势 / 中性 / 强势</text></g>
+<g class="c-blue"><rect x="40" y="150" width="600" height="34" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="56" y="167" dominant-baseline="central">后验再做 EMA(0.60) 并重新归一化 → 状态 belief 连续演化，无硬切换</text></g>
+
+<text class="sec" x="40" y="214">新核心 2 · 期望 Q 软融合选臂（替代 G28 的硬状态查表）</text>
+<g class="c-teal"><rect x="40" y="226" width="600" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="246" dominant-baseline="central">Q_expected(arm) = Σ_s P(s) · Q[s][arm]</text>
+<text class="ts" x="56" y="266" dominant-baseline="central">选臂 = |score| × (1 + gain·Q_expected + UCB)；平仓时按入场后验对所有状态软赋值</text></g>
+
+<text class="sec" x="40" y="308">新核心 3 · 置信度门控仓位（直接服务稳定性/平滑度）</text>
+<g class="c-amber"><rect x="40" y="320" width="600" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="340" dominant-baseline="central">后验分散（状态模糊）→ 风险缩到 0.8×；后验集中 → 全额风险</text>
+<text class="ts" x="56" y="360" dominant-baseline="central">模糊市况自动降敞口 = 权益曲线更平滑（代价是峰值收益略低于纯满仓）</text></g>
+
+<text class="sec" x="40" y="402">三层消融（全部为真贡献）</text>
+<g class="c-green"><rect x="40" y="414" width="188" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="52" y="432" dominant-baseline="central">完整 G29</text>
+<text class="num" x="52" y="454" dominant-baseline="central">+8031% / PF1.70</text></g>
+<g class="c-gray"><rect x="238" y="414" width="202" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="250" y="432" dominant-baseline="central">关贝叶斯</text>
+<text class="ts" x="250" y="454" dominant-baseline="central">+6368% / PF1.61</text></g>
+<g class="c-gray"><rect x="450" y="414" width="190" height="56" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="462" y="432" dominant-baseline="central">关 Q 学习</text>
+<text class="ts" x="462" y="454" dominant-baseline="central">+2455% / PF1.44</text></g>
+<path class="arr" d="M228 442 L238 442"/>
+<path class="arr" d="M440 442 L450 442"/>
+
+<text class="sec" x="40" y="500">平滑度的直接证据：后验 EMA 关闭后绩效崩塌</text>
+<g class="c-red"><rect x="40" y="512" width="600" height="40" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="ts" x="56" y="532" dominant-baseline="central">InpPostSmooth=0 → +2696%/PF1.41（vs 完整 +8031%/PF1.70）：平滑不是装饰，是核心</text></g>
+
+<text class="sec" x="40" y="582">为什么不是收益最高的配置</text>
+<g class="c-amber"><rect x="40" y="594" width="600" height="52" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="614" dominant-baseline="central">risk1.8 可到 +22859%，但回撤 797677；persist0.95+risk1.4 到 +9292% 回撤 252431</text>
+<text class="ts" x="56" y="634" dominant-baseline="central">为"稳定性/平滑度"主动选 risk1.3 + ambient0.8：DD 209737，PF 反而最高 1.70</text></g>
+
+<text class="sec" x="40" y="674">定稿绩效（Trial5 XAUUSD M15，2021.10–2026.12）</text>
+<g class="c-green"><rect x="40" y="686" width="292" height="32" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="702" dominant-baseline="central">+8031% · PF1.70 · 夏普2.79 · 1617笔</text></g>
+<g class="c-amber"><rect x="348" y="686" width="292" height="32" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="364" y="702" dominant-baseline="central">分段 +291%/PF1.29、+1227%/PF1.63</text></g>
+</svg>
