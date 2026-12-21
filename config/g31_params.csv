@@ -1,0 +1,11 @@
+key,value
+mode,kmeans
+L,24
+K,48
+R,2
+FWD,48
+sigma,1.769663
+oos_corr,0.002161
+oos_hit,0.518929
+oos_hit_strong,0.517435
+bars,122406
