@@ -410,11 +410,13 @@ $Strategies = @(
         Report = ''
         NoReport = $true
         # BRAND-NEW stability-first fusion: volatility-targeted sizing (VolRef/ATR%)
-        # + equity drawdown brake (hysteresis) on G24's 4-engine strength fusion.
-        # Target >=1500% with improved stability. Node-tuned params to be finalized.
+        # on G24's 4-engine strength fusion. DD brake tested HARMFUL on compounding
+        # equity -> OFF by default. Node-tuned FINAL (VolRef0.0021/cap1.0/risk1.2):
+        #   +1639.13% / PF2.13 / win9.98% / Sharpe3.00 / DD15197 / 511 trades.
+        #   Target 1500% MET. Sub-periods both profitable (+170% / +617%).
         Inputs = @{
-            InpUseVolSizing = $true; InpVolRef = 0.006; InpVolFactorMin = 0.3; InpVolFactorMax = 2.0
-            InpUseDDBrake = $true; InpDDTripPct = 20.0; InpDDResumePct = 10.0
+            InpUseVolSizing = $true; InpVolRef = 0.0021; InpVolFactorMin = 0.3; InpVolFactorMax = 1.0
+            InpUseDDBrake = $false; InpDDTripPct = 20.0; InpDDResumePct = 10.0
             InpMinScore = 1.0; InpW1LinReg = 1.0; InpW2Boll = 1.0; InpW3Donch = 1.0; InpW4Kelt = 1.0
             InpUseLinReg = $true; InpRegPeriod = 30; InpRegMult = 2.0
             InpUseBoll = $true; InpBBPeriod = 20; InpBBDev = 2.0

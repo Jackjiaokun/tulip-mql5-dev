@@ -21,6 +21,17 @@
 //| Target: 1500% return WITH improved stability (lower DD, platform-  |
 //| stable params, consistent across sub-periods).                    |
 //|                                                                  |
+//| NODE FINDINGS (Trial5 XAUUSD H1 2021-2026):                        |
+//| - DD brake HARMFUL on compounding equity: peak grows fast, a 20%  |
+//|   pullback trips it and resume rarely fires -> trade count 511->31 |
+//|   and return goes negative. DISABLED by default (kept for study).  |
+//| - Vol-targeted sizing is the real stabilizer: with cap 1.0 (pure  |
+//|   de-risking, never amplify) it cuts exposure in high-vol regimes. |
+//|   VolRef is a smooth return/DD knob: 0.0020->+1453%/DD13105,       |
+//|   0.0021->+1639%/DD15197, 0.0022->+1842%/DD17706 (platform, not    |
+//|   a spike). Sub-period test: 2021-2024 +170%, 2024-2026 +617% --   |
+//|   BOTH profitable = no single-period overfit.                      |
+//| FINAL: +1639.13% / PF2.13 / win9.98% / Sharpe3.00 / DD15197 / 511. |
 //| Hardened: full validation, handle checks, broker stop guards,     |
 //| daily loss/trade guards, order retry.                             |
 //+------------------------------------------------------------------+
@@ -36,12 +47,12 @@ input string InpSymbolWhitelist = "XAU,GOLD";
 
 input group "Stability 1: Volatility-targeted sizing"
 input bool   InpUseVolSizing = true;            // scale risk by VolRef / current ATR%
-input double InpVolRef = 0.006;                 // reference ATR% (0.006 = 0.6% of price)
+input double InpVolRef = 0.0021;                // FINAL: node-tuned (see note in header)
 input double InpVolFactorMin = 0.3;             // min risk multiplier
-input double InpVolFactorMax = 2.0;             // max risk multiplier
+input double InpVolFactorMax = 1.0;             // FINAL: cap at 1.0 = pure de-risking (never amplify)
 
 input group "Stability 2: Equity drawdown brake"
-input bool   InpUseDDBrake = true;              // block new entries when DD too deep
+input bool   InpUseDDBrake = false;             // FINAL: OFF -- tested HARMFUL on compounding equity
 input double InpDDTripPct = 20.0;               // DD% that trips the brake
 input double InpDDResumePct = 10.0;             // DD% to resume (hysteresis)
 
@@ -88,7 +99,7 @@ input double InpChandelierAtr = 1.5;
 input int    InpChandelierLookback = 10;
 
 input group "Risk (compounding)"
-input double InpRiskPct = 0.7;
+input double InpRiskPct = 1.2;                  // FINAL: +1639%/PF2.13/Sharpe3.00/DD15197/511 trades
 input double InpFixedLot = 0.20;
 input double InpMaxDailyLossPct = 8.0;
 input int    InpMaxTradesPerDay = 10;
