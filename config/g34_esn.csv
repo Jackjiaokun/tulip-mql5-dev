@@ -1,0 +1,14 @@
+key,value
+N,48
+density,0.12
+spectral_radius,0.9
+leak,0.3
+input_scale,0.5
+ridge,0.01
+seed,20271280
+train_corr,0.048621705786910135
+valid_corr,0.021709306215783486
+test_corr,0.0375046809422893
+test_hit,0.5028134389511063
+test_mse,11.577202808838086
+test_corr_pct,3.750468

@@ -692,6 +692,44 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G34'
+        Expert = 'EA2027\EA2027_G34_EsnReservoirFusion'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.12.19'
+        Report = ''
+        NoReport = $true
+        # BRAND-NEW: Echo State Network (fixed random reservoir + closed-form
+        # ridge readout, node55 RTX4060) as mild H1 fusion tilt. ESN standalone
+        # edge is weak (OOS corr +0.0375) and its arm/gate/state uses were
+        # falsified on node156; only the harmless fusion tilt is kept.
+        # Fused with G33 verified layers. Target 180x.
+        Inputs = @{
+            InpUseKalman = $true; InpKalmanQ = 0.010; InpKalmanR = 1.0; InpVolEmaPeriod = 50.0
+            InpUseQlearn = $true; InpQAlpha = 0.10; InpQInit = 0.30; InpQGain = 1.8; InpUCBExplore = 0.25
+            InpSomSizing = $true; InpSomRiskGain = 0.0; InpSomRiskMin = 0.30; InpSomRiskMax = 1.50; InpSomRadius = 1; InpSomDecay = 0.50; InpSomSkipR = -0.5; InpSomMinCnt = 5
+            InpUseDtw = $true; InpDtwGain = 8.0; InpT4 = 0.30; InpDtwGate = $false
+            InpDtwConfSizing = $false; InpDtwConfMin = 0.60
+            InpUseEsn = $true; InpEsnArm = $false; InpEsnGain = 4.0; InpT5 = 0.30; InpEsnGate = $false
+            InpEsnSkipR = 0.0; InpEsnStateExt = $false; InpEsnFusionMix = 0.5
+            InpUseArm1 = $true; InpT1 = 0.3; InpMicroDonch = 8
+            InpUseArm2 = $true; InpT2 = 0.25; InpMacdFast = 12; InpMacdSlow = 26; InpMacdSignal = 9
+            InpUseArm3 = $true; InpT3 = 0.3; InpArmBBPeriod = 20; InpArmBBDev = 2.0
+            InpUseQualityGate = $true; InpMinScore = 1.0; InpGateSoftMin = 0.9
+            InpRegPeriod = 30; InpRegMult = 2.0; InpBBPeriod = 20; InpBBDev = 2.0
+            InpDonchPeriod = 20; InpKeltPeriod = 20; InpKeltMult = 1.5
+            InpH1TrendGate = $true; InpH1EmaPeriod = 200
+            InpH4TrendGate = $true; InpH4EmaPeriod = 200
+            InpAllowLong = $true; InpAllowShort = $false
+            InpSignalTF = 'M15'; InpCooldownBars = 12; InpMinScoreArm = 0.3
+            InpAtrPeriod = 14; InpStopAtrH1 = $true; InpSlAtr = 0.5; InpTpAtr = 9.0
+            InpUseBreakeven = $true; InpBeTriggerAtr = 1.2; InpBeLockPoints = 20.0
+            InpUseVolSizing = $true; InpVolRef = 0.0020; InpVolFactorMin = 0.3; InpVolFactorMax = 1.0
+            InpRiskPct = 1.3; InpFixedLot = 0.2
+            InpMaxDailyLossPct = 8.0; InpMaxTradesPerDay = 20
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'

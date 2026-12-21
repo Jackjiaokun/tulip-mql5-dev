@@ -1,0 +1,443 @@
+{
+  "width": 1600,
+  "height": 1900,
+  "title": "EA2027-G34 架构图：ESN 回声状态网络 + 全新技术验证",
+  "subtitle": "目标 180 倍  |  收益 249 倍  |  PF 1.95  |  夏普 3.30  |  回撤 67.46%",
+  "sections": [
+    {
+      "title": "算力切片：55 节点做 GPU 研究，156 节点做权威回测",
+      "cards": [
+        {
+          "x": 60,
+          "y": 170,
+          "w": 700,
+          "h": 140,
+          "color": "#4aa3df",
+          "lines": [
+            {
+              "text": "节点55 · RTX4060 / CUDA",
+              "size": 23,
+              "bold": true,
+              "color": "#4aa3df"
+            },
+            {
+              "text": "12.2 万根 M15 训练 48 单元随机 reservoir",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "闭式岭回归读出，导出 G34EsnModel.mqh 编译期嵌入",
+              "size": 19,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 840,
+          "y": 170,
+          "w": 700,
+          "h": 140,
+          "color": "#2bb3a3",
+          "lines": [
+            {
+              "text": "节点156 · MT5 Trial5 账号",
+              "size": 23,
+              "bold": true,
+              "color": "#2bb3a3"
+            },
+            {
+              "text": "编译 / 权威回测 / 穷举寻优 / 消融 / 分段验证",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "参数固化后无覆盖复验精确一致",
+              "size": 19,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "全新技术：回声状态网络（ESN / Reservoir Computing）",
+      "cards": [
+        {
+          "x": 60,
+          "y": 380,
+          "w": 700,
+          "h": 140,
+          "color": "#4aa3df",
+          "lines": [
+            {
+              "text": "固定随机动力学系统（项目首次）",
+              "size": 23,
+              "bold": true,
+              "color": "#4aa3df"
+            },
+            {
+              "text": "h[t]=(1-leak)·h[t-1]+leak·tanh(W·h[t-1]+Win·x[t])",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "48 单元，谱半径 0.9，只训练线性读出，无反向传播",
+              "size": 19,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 840,
+          "y": 380,
+          "w": 700,
+          "h": 140,
+          "color": "#2bb3a3",
+          "lines": [
+            {
+              "text": "与既往技术都不同",
+              "size": 23,
+              "bold": true,
+              "color": "#2bb3a3"
+            },
+            {
+              "text": "LTC=ODE、SSM/Mamba=状态空间、SOM=自组织地图",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "ESN=固定随机 reservoir + 解析岭回归读出",
+              "size": 19,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "诚实结论：ESN 独立方向 edge 很弱（如实证伪）",
+      "cards": [
+        {
+          "x": 60,
+          "y": 590,
+          "w": 1480,
+          "h": 110,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "GPU 样本外检验：相关仅 +0.0375、命中 50.28% —— 不是神奇信号",
+              "size": 21,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "收益主体来自 G33 已验证引擎（8 状态 Q 学习 + SOM 稀疏跳过 + DTW + 软门 + 波动率仓位 + 保本），不来自 ESN alpha",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "节点证伪：ESN 三种接入方式全部失败，只留无害的融合微调",
+      "cards": [
+        {
+          "x": 60,
+          "y": 745,
+          "w": 470,
+          "h": 135,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "作为第 5 臂 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "+2567% vs 基准 +18180%",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "抢 UCB 探索但无 edge，稀释强臂",
+              "size": 17,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 565,
+          "y": 745,
+          "w": 470,
+          "h": 135,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "稀疏跳过 / 状态扩展 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "skip +18182%（几乎无交易被过滤）",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "8→16 状态扩展 +2508%，有害",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 1070,
+          "y": 745,
+          "w": 470,
+          "h": 135,
+          "color": "#4caf7d",
+          "lines": [
+            {
+              "text": "融合分微调 ✓（唯一保留）",
+              "size": 21,
+              "bold": true,
+              "color": "#4caf7d"
+            },
+            {
+              "text": "ESN 读出加到 H1 四引擎软门",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "仅 +41pp（0.16%），统计上可忽略",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "收益杠杆：不是堆新信号，而是已验证引擎 + 风险档",
+      "cards": [
+        {
+          "x": 60,
+          "y": 925,
+          "w": 700,
+          "h": 140,
+          "color": "#e0a458",
+          "lines": [
+            {
+              "text": "风险档是主杠杆（路径依赖）",
+              "size": 23,
+              "bold": true,
+              "color": "#e0a458"
+            },
+            {
+              "text": "risk1.21 → +18180% / risk1.30 → +24869%（定稿）",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "risk1.25 反常只有 +10511%；risk1.35 → +29616% 但回撤更高",
+              "size": 17,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 840,
+          "y": 925,
+          "w": 700,
+          "h": 140,
+          "color": "#2bb3a3",
+          "lines": [
+            {
+              "text": "保留的已验证层（G28–G33）",
+              "size": 23,
+              "bold": true,
+              "color": "#2bb3a3"
+            },
+            {
+              "text": "卡尔曼速度 + 8 状态 Q 学习 + 3 强臂 + DTW 第 4 臂",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "SOM 稀疏跳过 + 四引擎软门 + 波动率仓位 + 1.2ATR 保本",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "定稿绩效（156 节点 Trial5 XAUUSD M15，2021.10–2026.12）",
+      "cards": [
+        {
+          "x": 60,
+          "y": 1110,
+          "w": 700,
+          "h": 120,
+          "color": "#4caf7d",
+          "lines": [
+            {
+              "text": "G34 定稿",
+              "size": 23,
+              "bold": true,
+              "color": "#4caf7d"
+            },
+            {
+              "text": "+24909.97% / PF1.95 / 夏普3.30",
+              "size": 21,
+              "bold": true,
+              "color": "#e6eaf0"
+            }
+          ]
+        },
+        {
+          "x": 840,
+          "y": 1110,
+          "w": 700,
+          "h": 120,
+          "color": "#e0a458",
+          "lines": [
+            {
+              "text": "G33 对比",
+              "size": 23,
+              "bold": true,
+              "color": "#e0a458"
+            },
+            {
+              "text": "+18179.88% / PF1.97 / 夏普3.34",
+              "size": 21,
+              "bold": true,
+              "color": "#e6eaf0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "对比表与稳健性",
+      "cards": [
+        {
+          "x": 60,
+          "y": 1275,
+          "w": 1480,
+          "h": 175,
+          "color": "#4aa3df",
+          "lines": [
+            {
+              "text": "收益 +24910%（249 倍，超 180 倍目标 1.38 倍）| 笔数 1574（与 G33 相当）",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "胜率 35.26% | PF 1.95（略低于 G33 的 1.97）| 夏普 3.30（略低于 3.34）",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "最大净值回撤 67.46%（高于 G33 的 64.82%，risk1.30 的代价）",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "分段双盈利：2021–2024 +337.53%/PF1.36；2024–2026 +1281.51%/PF1.59",
+              "size": 19,
+              "bold": false,
+              "color": "#4caf7d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "结论与交付",
+      "cards": [
+        {
+          "x": 60,
+          "y": 1495,
+          "w": 1480,
+          "h": 175,
+          "color": "#2bb3a3",
+          "lines": [
+            {
+              "text": "G34 达成 180 倍目标，首次引入 ESN 回声状态网络这条全新算法路线",
+              "size": 20,
+              "bold": true,
+              "color": "#4caf7d"
+            },
+            {
+              "text": "但诚实评估：ESN 独立 edge 弱，三种接入被证伪，仅保留无害融合微调（+41pp）",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "魔术 20271280 | 本地 lint / 本地与 156 节点编译 0 errors | 参数固化无覆盖复验精确一致",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            },
+            {
+              "text": "高频复利策略回撤 67.46%，属高风险高收益；历史回测非实盘承诺",
+              "size": 18,
+              "bold": false,
+              "color": "#e0a458"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "arrows": [
+    {
+      "x1": 460,
+      "y1": 310,
+      "x2": 460,
+      "y2": 380,
+      "label": ""
+    },
+    {
+      "x1": 1140,
+      "y1": 520,
+      "x2": 1140,
+      "y2": 590,
+      "label": ""
+    },
+    {
+      "x1": 800,
+      "y1": 700,
+      "x2": 800,
+      "y2": 745,
+      "label": ""
+    }
+  ]
+}
