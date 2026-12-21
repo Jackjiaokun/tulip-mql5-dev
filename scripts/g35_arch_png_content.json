@@ -1,0 +1,414 @@
+{
+  "width": 1600,
+  "height": 2160,
+  "title": "EA2027-G35 架构图：EDGE 诊断与诚实证伪",
+  "subtitle": "目标 250 倍  |  收益 296 倍  |  PF 1.95  |  夏普 3.29  |  回撤 68.81%",
+  "sections": [
+    {
+      "title": "方法：先诊断证伪，再决定接入（不虚构 alpha）",
+      "cards": [
+        {
+          "x": 60,
+          "y": 170,
+          "w": 1480,
+          "h": 130,
+          "color": "#4aa3df",
+          "lines": [
+            {
+              "text": "对 12.2 万根 XAUUSD M15 做严格时间切分（train 70% / test 30%）",
+              "size": 20,
+              "bold": true,
+              "color": "#4aa3df"
+            },
+            {
+              "text": "逐个检验候选 EDGE 的样本外预测力，只有真有 edge 才写入 EA；否则保留代码但默认关闭并记录",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "候选 EDGE 1：Hurst 指数（分形市场假说）— 证伪",
+      "cards": [
+        {
+          "x": 60,
+          "y": 374,
+          "w": 700,
+          "h": 150,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "R/S 分析滚动 Hurst ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "H 均值仅 0.304，H>0.55 样本数为 0",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "与未来收益相关 +0.04(test)/+0.007(all)",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 840,
+          "y": 374,
+          "w": 700,
+          "h": 150,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "多臂一致性 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "cons>=2 未来收益 +0.012",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "vs 全部做多信号 +0.090 —— 强一致反而更差",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "候选 EDGE 2：信号强度 — 统计上很强，交易中被证伪",
+      "cards": [
+        {
+          "x": 60,
+          "y": 598,
+          "w": 1480,
+          "h": 110,
+          "color": "#e0a458",
+          "lines": [
+            {
+              "text": "OOS 统计确实单调：强度 0.3-0.8→+0.024 / 0.8-1.5→+0.108 / >1.5→+0.260 / >2.5→+0.285",
+              "size": 18,
+              "bold": true,
+              "color": "#e0a458"
+            },
+            {
+              "text": "但这只是固定 24bar 前瞻收益统计，真实交易有保本/冷却/复利路径依赖 —— 节点回测推翻了它",
+              "size": 17,
+              "bold": false,
+              "color": "#c9d2df"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "节点回测：三种强度接入全部有害",
+      "cards": [
+        {
+          "x": 60,
+          "y": 782,
+          "w": 470,
+          "h": 140,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "凸性选臂 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "boost0 +6748% / boost2 +858%",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "boost 越高收益越低（单调下降）",
+              "size": 17,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 565,
+          "y": 782,
+          "w": 470,
+          "h": 140,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "强度仓位 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "ON +4176%/PF1.64",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "OFF +14253%/PF2.03",
+              "size": 19,
+              "bold": false,
+              "color": "#4caf7d"
+            }
+          ]
+        },
+        {
+          "x": 1070,
+          "y": 782,
+          "w": 470,
+          "h": 140,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "强度门槛 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "floor1.5 → +436%",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "floor2.0 → -11%（直接亏损）",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "候选 EDGE 3/4：波动率状态门控与出场精调 — 同样证伪",
+      "cards": [
+        {
+          "x": 60,
+          "y": 996,
+          "w": 700,
+          "h": 135,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "波动率状态门控 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "high-vol 统计 +0.110 vs low-vol +0.046",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "EA 实测 ON +7273% vs OFF +29616%",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        },
+        {
+          "x": 840,
+          "y": 996,
+          "w": 700,
+          "h": 135,
+          "color": "#e05c5c",
+          "lines": [
+            {
+              "text": "出场精调 ✗",
+              "size": 22,
+              "bold": true,
+              "color": "#e05c5c"
+            },
+            {
+              "text": "BE 1.0/1.4、TP 7/11、CD 8/16 全测",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "全部低于 baseline +29616%",
+              "size": 19,
+              "bold": false,
+              "color": "#a8b0bd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "核心教训：统计 OOS 相关 ≠ 交易 EDGE",
+      "cards": [
+        {
+          "x": 60,
+          "y": 1205,
+          "w": 1480,
+          "h": 110,
+          "color": "#e0a458",
+          "lines": [
+            {
+              "text": "G34 引擎已处于调好的平台区；30+ 组 EDGE 候选没有一组能提升它",
+              "size": 20,
+              "bold": true,
+              "color": "#e0a458"
+            },
+            {
+              "text": "弱信号高频系统里，EDGE 增强极难 —— 与其包装失效的新组件，不如诚实记录并保留 G34 已验证引擎",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "定稿：G34 引擎 + risk1.35（所有新 EDGE 默认关闭）",
+      "cards": [
+        {
+          "x": 60,
+          "y": 1389,
+          "w": 700,
+          "h": 120,
+          "color": "#4caf7d",
+          "lines": [
+            {
+              "text": "G35 定稿",
+              "size": 23,
+              "bold": true,
+              "color": "#4caf7d"
+            },
+            {
+              "text": "+29616.11% / PF1.95 / 夏普3.29",
+              "size": 20,
+              "bold": true,
+              "color": "#e6eaf0"
+            }
+          ]
+        },
+        {
+          "x": 840,
+          "y": 1389,
+          "w": 700,
+          "h": 120,
+          "color": "#e0a458",
+          "lines": [
+            {
+              "text": "G34 对比",
+              "size": 23,
+              "bold": true,
+              "color": "#e0a458"
+            },
+            {
+              "text": "+24909.97% / PF1.95 / 夏普3.30",
+              "size": 20,
+              "bold": true,
+              "color": "#e6eaf0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "对比表与稳健性",
+      "cards": [
+        {
+          "x": 60,
+          "y": 1583,
+          "w": 1480,
+          "h": 175,
+          "color": "#4aa3df",
+          "lines": [
+            {
+              "text": "收益 +29616.11%（296 倍，超 250 倍目标 1.18 倍）| 笔数 1574（与 G34 相当）",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "PF 1.95（与 G34 持平）| 胜率 35.26% | 夏普 3.29（略低）",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "最大净值回撤 68.81%（高于 G34 的 67.46%，risk1.35 的代价）",
+              "size": 19,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "分段双盈利：2021–2024 +355.42%/PF1.35；2024–2026 +1376.04%/PF1.58",
+              "size": 19,
+              "bold": false,
+              "color": "#4caf7d"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "结论与交付",
+      "cards": [
+        {
+          "x": 60,
+          "y": 1832,
+          "w": 1480,
+          "h": 175,
+          "color": "#2bb3a3",
+          "lines": [
+            {
+              "text": "G35 达成 250 倍目标（+29616%），收益来自 G34 已验证引擎 + risk1.35",
+              "size": 20,
+              "bold": true,
+              "color": "#4caf7d"
+            },
+            {
+              "text": "四类 EDGE 候选全部经节点诊断/回测证伪，代码保留但默认关闭并写入源码头与架构图",
+              "size": 18,
+              "bold": false,
+              "color": "#c9d2df"
+            },
+            {
+              "text": "魔术 20271281 | 本地 lint / 本地与 156 节点编译 0 errors | 参数固化无覆盖复验精确一致",
+              "size": 18,
+              "bold": false,
+              "color": "#a8b0bd"
+            },
+            {
+              "text": "高频复利策略回撤 68.81%，属高风险高收益；历史回测非实盘承诺",
+              "size": 18,
+              "bold": false,
+              "color": "#e0a458"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "arrows": []
+}
