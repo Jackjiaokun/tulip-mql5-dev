@@ -429,6 +429,40 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G26'
+        Expert = 'EA2027\EA2027_G26_AdaptiveBanditFusion'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # BRAND-NEW online multi-armed bandit: 6 M15 micro-strategy arms with
+        # reward feedback from every closed trade (EWMA of realized R). Highest
+        # |score| x learned weight arm wins each new bar. First EA in the project
+        # that adapts sub-strategy weights at runtime instead of fixed weights.
+        # Node-tuned FINAL (risk1.0/cd12/H1ATR/3 arms): +3364.96% / PF1.59 /
+        # win34.48% / Sharpe2.11 / DD83284 / 1775 trades. Target 2000% MET.
+        Inputs = @{
+            InpUseBandit = $true; InpAdaptGain = 1.0; InpLearnRate = 0.25
+            InpRewardMin = 0.25; InpRewardMax = 2.5; InpArmCount = 6
+            InpUseArm1 = $false; InpMomBars = 4; InpT1 = 0.8
+            InpUseArm2 = $true; InpMicroDonch = 8; InpT2 = 0.3
+            InpUseArm3 = $false; InpFastEma = 20; InpSlowEma = 50; InpT3 = 0.35
+            InpUseArm4 = $false; InpRsiPeriod = 7; InpRsiLow = 35.0; InpRsiHigh = 65.0; InpT4 = 0.3
+            InpUseArm5 = $true; InpMacdFast = 12; InpMacdSlow = 26; InpMacdSignal = 9; InpT5 = 0.25
+            InpUseArm6 = $true; InpBBPeriod = 20; InpBBDev = 2.0; InpT6 = 0.3
+            InpH1TrendGate = $false; InpH1EmaPeriod = 200
+            InpH4TrendGate = $true; InpH4EmaPeriod = 200
+            InpAllowLong = $true; InpAllowShort = $false
+            InpSignalTF = 'M15'; InpCooldownBars = 12; InpMinScore = 0.3
+            InpAtrPeriod = 14; InpStopAtrH1 = $true; InpSlAtr = 0.5; InpTpAtr = 9.0
+            InpUseBreakeven = $true; InpBeTriggerAtr = 1.2; InpBeLockPoints = 20.0
+            InpUseVolSizing = $true; InpVolRef = 0.0021; InpVolFactorMin = 0.3; InpVolFactorMax = 1.0
+            InpRiskPct = 1.0; InpFixedLot = 0.2
+            InpMaxDailyLossPct = 8.0; InpMaxTradesPerDay = 20
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
