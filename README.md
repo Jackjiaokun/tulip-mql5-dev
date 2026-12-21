@@ -1217,7 +1217,7 @@ python scripts\gpu_optimize_g17.py    # GPU 逐笔序列 + CPU 权益曲线绩�
 
 **架构图**（SOM 状态记忆 + 证伪记录 + 稀疏跳过消融 + 定稿绩效）：
 
-![EA2027-G33 架构图](assets/architecture/EA2027_G33_architecture.svg)
+![EA2027-G33 架构图](assets/architecture/EA2027_G33_architecture.png)
 
 **全新技术路线**：G26–G32 的状态表示要么是硬编码的 8 状态（G28/G31/G32），要么是离散贝叶斯状态（G29）或 DTW 形态模板（G31）。G33 首次引入 **自组织地图（Self-Organizing Map）**——一种拓扑保持的状态表示：节点 55 的 RTX4060 用 12.2 万根 M15 的六维形态（4/12/24 根动量、ATR% 相对 EMA50、价格相对 EMA20/50）训练 8×8 codebook，训练后 OOS 量化误差 1.07，导出 `src/Include/EA2027/G33SomCodebook.mqh` 编译期嵌入。EA 每根已收 K 线求 BMU（最佳匹配单元），平仓 R 在 SOM 邻域扩散写入状态记忆。
 

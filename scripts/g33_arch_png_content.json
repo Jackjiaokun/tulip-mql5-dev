@@ -1,0 +1,140 @@
+{
+  "width": 1600,
+  "height": 1900,
+  "title": "EA2027-G33 架构图：SOM 拓扑状态记忆 + 全量强化",
+  "subtitle": "目标 150 倍  |  收益 182 倍  |  PF 1.97  |  夏普 3.34  |  回撤 64.82%",
+  "sections": [
+    {
+      "title": "算力切片：55 节点做 GPU 研究，156 节点做权威回测",
+      "cards": [
+        {
+          "x": 60, "y": 170, "w": 700, "h": 140, "color": "#4aa3df",
+          "lines": [
+            { "text": "节点55 · RTX4060 / CUDA", "size": 23, "bold": true, "color": "#4aa3df" },
+            { "text": "12.2 万根 XAUUSD M15 六维形态训练 8×8 SOM", "size": 19, "bold": false, "color": "#c9d2df" },
+            { "text": "OOS 量化误差 1.07，导出 codebook 编译期嵌入", "size": 19, "bold": false, "color": "#a8b0bd" }
+          ]
+        },
+        {
+          "x": 840, "y": 170, "w": 700, "h": 140, "color": "#2bb3a3",
+          "lines": [
+            { "text": "节点156 · MT5 Trial5 账号", "size": 23, "bold": true, "color": "#2bb3a3" },
+            { "text": "编译 / 权威回测 / 穷举寻优 / 消融 / 分段验证", "size": 19, "bold": false, "color": "#c9d2df" },
+            { "text": "参数固化后无覆盖复验精确一致", "size": 19, "bold": false, "color": "#a8b0bd" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "全新技术：自组织地图（SOM）拓扑状态记忆",
+      "cards": [
+        {
+          "x": 60, "y": 380, "w": 700, "h": 140, "color": "#4aa3df",
+          "lines": [
+            { "text": "训练特征（6 维 M15）", "size": 23, "bold": true, "color": "#4aa3df" },
+            { "text": "4/12/24 根动量 ÷ ATR，ATR% 相对 EMA50", "size": 19, "bold": false, "color": "#c9d2df" },
+            { "text": "价格相对 EMA20 / EMA50 ÷ ATR", "size": 19, "bold": false, "color": "#a8b0bd" }
+          ]
+        },
+        {
+          "x": 840, "y": 380, "w": 700, "h": 140, "color": "#2bb3a3",
+          "lines": [
+            { "text": "运行时：BMU + 邻域扩散", "size": 23, "bold": true, "color": "#2bb3a3" },
+            { "text": "每根已收 K 线求最佳匹配单元（8×8 地图）", "size": 19, "bold": false, "color": "#c9d2df" },
+            { "text": "平仓 R 写入 BMU 并按拓扑距离扩散到邻格", "size": 19, "bold": false, "color": "#a8b0bd" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "两次证伪：架构因此调整为「混合式」",
+      "cards": [
+        {
+          "x": 60, "y": 590, "w": 1480, "h": 105, "color": "#8a94a6",
+          "lines": [
+            { "text": "① SOM 直接当 64 状态 Q 学习 → +880% / PF1.37（格子太稀疏）→ 回退到已验证的 8 状态 Q 选臂", "size": 20, "bold": false, "color": "#c9d2df" }
+          ]
+        },
+        {
+          "x": 60, "y": 720, "w": 1480, "h": 105, "color": "#8a94a6",
+          "lines": [
+            { "text": "② 连续 SOM 仓位调制 → +4807% / PF1.81；gain1.5 虽 PF1.93 但收益远低于目标 → 改为稀疏跳过", "size": 20, "bold": false, "color": "#c9d2df" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "真正有效：只跳过历史极差的 SOM 状态（R < −0.5 且访问 ≥5 次）",
+      "cards": [
+        {
+          "x": 60, "y": 900, "w": 700, "h": 142, "color": "#4caf7d",
+          "lines": [
+            { "text": "SOM 开（定稿）", "size": 23, "bold": true, "color": "#4caf7d" },
+            { "text": "+18179.88%  /  PF 1.97  /  夏普 3.34", "size": 22, "bold": true, "color": "#e6eaf0" }
+          ]
+        },
+        {
+          "x": 840, "y": 900, "w": 700, "h": 142, "color": "#e05c5c",
+          "lines": [
+            { "text": "同配置 SOM 关", "size": 23, "bold": true, "color": "#e05c5c" },
+            { "text": "+15476.98%  /  PF 1.87  /  夏普 3.22", "size": 22, "bold": true, "color": "#e6eaf0" },
+            { "text": "SOM 贡献 +2703pp / PF +0.10", "size": 19, "bold": false, "color": "#c9d2df" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "定稿绩效（Trial5 XAUUSD M15，2021.10–2026.12，回撤用百分比）",
+      "cards": [
+        {
+          "x": 60, "y": 1090, "w": 1480, "h": 135, "color": "#4caf7d",
+          "lines": [
+            { "text": "+18179.88%   ·   PF 1.97   ·   夏普 3.34", "size": 30, "bold": true, "color": "#4caf7d" },
+            { "text": "胜率 35.26%   ·   最大净值回撤 64.82%   ·   1574 笔   ·   150 倍目标达成（182 倍）", "size": 20, "bold": false, "color": "#c9d2df" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "与 G32 的诚实对比",
+      "cards": [
+        {
+          "x": 60, "y": 1290, "w": 1480, "h": 130, "color": "#2bb3a3",
+          "lines": [
+            { "text": "收益 +15199% → +18180% ↑    PF 1.86 → 1.97 ↑    夏普 3.26 → 3.34 ↑", "size": 21, "bold": false, "color": "#c9d2df" },
+            { "text": "回撤 60.65% → 64.82% ↑（变差点）：risk 1.21 / VolRef 0.0020 的代价；同参数下 SOM 不恶化回撤", "size": 19, "bold": false, "color": "#e0a63a" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "保留的节点验证层（G23–G32）",
+      "cards": [
+        {
+          "x": 60, "y": 1490, "w": 1480, "h": 125, "color": "#8a94a6",
+          "lines": [
+            { "text": "DTW 第 4 臂 + 8 状态上下文 Q 学习 + 卡尔曼趋势 + 四引擎 H1 软门", "size": 20, "bold": false, "color": "#c9d2df" },
+            { "text": "波动率目标仓位 + 1.2ATR 保本 + H1 ATR SL0.5/TP9 + H1/H4 门 + 只做多 + 冷却 12", "size": 20, "bold": false, "color": "#a8b0bd" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "稳健性与工程教训",
+      "cards": [
+        {
+          "x": 60, "y": 1680, "w": 1480, "h": 140, "color": "#8a94a6",
+          "lines": [
+            { "text": "分段：2021–2024 +306.81%/PF1.37；2024–2026 +1076.60%/PF1.59（两段都盈利）", "size": 20, "bold": false, "color": "#c9d2df" },
+            { "text": "固化疏漏：InpSomSkipR 默认 −1.0 未三处同步 → 复验退化；已统一为 −0.5 并精确复现", "size": 19, "bold": false, "color": "#e0a63a" }
+          ]
+        }
+      ]
+    }
+  ],
+  "arrows": [
+    { "x1": 765, "y1": 240, "x2": 835, "y2": 240 },
+    { "x1": 765, "y1": 450, "x2": 835, "y2": 450 },
+    { "x1": 765, "y1": 960, "x2": 835, "y2": 960 }
+  ]
+}
