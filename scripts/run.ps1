@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'onnx-train', 'onnx-embed', 'new-indicator', 'compile-indicator', 'lint-indicator')]
+    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'onnx-train', 'onnx-embed', 'onnx-list', 'new-indicator', 'compile-indicator', 'lint-indicator')]
     [string]$Command,
     [string]$Name,
     [string]$Title,
@@ -13,6 +13,18 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $root 'config\env.ps1')
+
+function Resolve-Python {
+    $candidates = @(
+        (Join-Path $env:USERPROFILE '.workbuddy\binaries\python\versions\3.13.12\python.exe')
+    )
+    foreach ($c in $candidates) {
+        if (Test-Path -LiteralPath $c -PathType Leaf) { return $c }
+    }
+    $cmd = Get-Command python -ErrorAction SilentlyContinue
+    if ($cmd -and $cmd.Source -notlike '*WindowsApps*') { return $cmd.Source }
+    throw 'Python not found. Install Python or check PATH.'
+}
 
 switch ($Command) {
     'check' {
@@ -69,9 +81,28 @@ switch ($Command) {
         python (Join-Path $root 'scripts\gpu_optimize_g08.py')
     }
     'onnx-train' {
-        python (Join-Path $root 'scripts\onnx_train.py')
+        . (Join-Path $root 'config\onnx.ps1')
+        $m = if ($Name) { Get-OnnxModel -Code $Name } else { Get-OnnxModel -Slot 1 }
+        if (-not $m) { throw "Unknown ONNX slot '$Name'. Use onnx-list to see slots." }
+        Write-Host ("ONNX slot {0} ({1}): {2}" -f $m.Slot, $m.Code, $m.Title)
+        & (Resolve-Python) (Join-Path $root $m.TrainScript)
     }
     'onnx-embed' {
-        python (Join-Path $root 'scripts\onnx_to_mqh.py')
+        . (Join-Path $root 'config\onnx.ps1')
+        $m = if ($Name) { Get-OnnxModel -Code $Name } else { Get-OnnxModel -Slot 1 }
+        if (-not $m) { throw "Unknown ONNX slot '$Name'. Use onnx-list to see slots." }
+        $modelPath = Join-Path $root ('models\' + $m.Model)
+        $outPath = Join-Path $root ('src\Include\EA2027\' + $m.DataHeader)
+        & (Resolve-Python) (Join-Path $root 'scripts\onnx_to_mqh.py') --model $modelPath --out $outPath --symbol $m.DataSymbol --guard $m.Guard
+    }
+    'onnx-list' {
+        . (Join-Path $root 'config\onnx.ps1')
+        $rows = @($OnnxModels | Sort-Object Slot | ForEach-Object {
+            [pscustomobject]@{
+                Slot = $_.Slot; Code = $_.Code; Serial = $_.Serial
+                Title = $_.Title; Kind = $_.Kind; Model = $_.Model
+            }
+        })
+        $rows | Format-Table -AutoSize
     }
 }

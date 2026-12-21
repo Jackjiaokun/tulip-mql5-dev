@@ -1,0 +1,70 @@
+{
+  "slot": 2,
+  "code": "N02",
+  "model": "models/EA2027_N02.onnx",
+  "onnx_path_in_terminal": "EA2027_N02.onnx",
+  "framework": "PyTorch -> ONNX opset12 float32 regression, native MT5 OnnxRun",
+  "features": [
+    "mom3_atr",
+    "mom10_atr",
+    "mom20_atr",
+    "rsi14",
+    "ema20_dev",
+    "ema50_dev",
+    "ema20_50_spread",
+    "ema20_slope",
+    "atr_pct",
+    "pos20",
+    "atr_expand",
+    "pos50"
+  ],
+  "input_shape": [
+    1,
+    12
+  ],
+  "output_shape": [
+    1,
+    1
+  ],
+  "output": "score = tanh(forward return / ATR / 2) in [-1,1]",
+  "normalization": "folded into ONNX graph (mean/std buffers)",
+  "mean": [
+    0.04904494062066078,
+    0.16397930681705475,
+    0.3167233467102051,
+    0.03083064965903759,
+    0.15019859373569489,
+    0.3552747070789337,
+    0.20507538318634033,
+    0.07843084633350372,
+    2.552915573120117,
+    0.06997078657150269,
+    -0.004108831286430359,
+    0.08276046067476273
+  ],
+  "std": [
+    1.1292940378189087,
+    2.075805902481079,
+    3.0334830284118652,
+    0.25597861409187317,
+    1.3988620042800903,
+    2.344263792037964,
+    1.2534613609313965,
+    0.6854068636894226,
+    0.8447049260139465,
+    0.5821576118469238,
+    0.12287994474172592,
+    0.5982133746147156
+  ],
+  "horizon_bars": 10,
+  "target_scale_atr": 2.0,
+  "warmup_bars": 360,
+  "train_bars": 23200,
+  "val_bars": 5883,
+  "val_corr": 0.0218151501302355,
+  "val_sign_agreement": 0.5053544110147884,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 2 regression demo; H4 trend gate in EA; not a production signal"
+}

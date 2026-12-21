@@ -1,0 +1,86 @@
+{
+  "slot": 9,
+  "code": "N09",
+  "model": "models/EA2027_N09.onnx",
+  "onnx_path_in_terminal": "EA2027_N09.onnx",
+  "framework": "PyTorch -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "quantile regression + distribution-guided adaptive risk",
+  "features": [
+    "mom1_atr",
+    "mom5_atr",
+    "mom20_atr",
+    "rsi14",
+    "ema20_dev",
+    "ema50_dev",
+    "ema20_50_spread",
+    "ema20_slope",
+    "atr_pct",
+    "pos20",
+    "atr_expand",
+    "pos50"
+  ],
+  "taus": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9
+  ],
+  "input_shape": [
+    1,
+    12
+  ],
+  "output_shape": [
+    1,
+    5
+  ],
+  "output": "quantiles [q10,q25,q50,q75,q90] of forward return / ATR",
+  "normalization": "folded into ONNX graph (mean/std buffers)",
+  "mean": [
+    0.016222119331359863,
+    0.08210556209087372,
+    0.31662270426750183,
+    0.030830316245555878,
+    0.1501535177230835,
+    0.355448842048645,
+    0.20529459416866302,
+    0.07837739586830139,
+    2.553168535232544,
+    0.06993362307548523,
+    -0.004078142810612917,
+    0.08282172679901123
+  ],
+  "std": [
+    0.6693902015686035,
+    1.4518163204193115,
+    3.0332322120666504,
+    0.25595909357070923,
+    1.3987598419189453,
+    2.344109058380127,
+    1.2534658908843994,
+    0.6853607296943665,
+    0.8448503017425537,
+    0.5821260213851929,
+    0.12289174646139145,
+    0.5981834530830383
+  ],
+  "horizon_bars": 6,
+  "warmup_bars": 360,
+  "y_clip_atr": 5.0,
+  "train_bars": 23204,
+  "val_bars": 5887,
+  "val_coverage": [
+    0.11567861389502293,
+    0.30083234244946494,
+    0.573806692712757,
+    0.7885170715135044,
+    0.900628503482249
+  ],
+  "median_sign_accuracy": 0.5150331238321726,
+  "monotonic": true,
+  "median_width_atr": 3.862764358520508,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 9 quantile/distribution demo; adaptive SL/TP + breakeven in EA; not a production signal"
+}

@@ -1,0 +1,15 @@
+field,value
+model,permutation entropy + JS complexity + efficiency ratio gating
+order_m,5
+window_W,30
+qmax_js,0.66901532
+entropy_threshold,0.671825
+complexity_threshold,0.412155
+er_threshold,0.3
+lowH_consistency,0.5016
+highH_consistency,0.4832
+separation,0.0184
+test_sharpe,0.2612
+test_pf,1.1654
+test_trades,1758
+baseline_test_pf,1.1096

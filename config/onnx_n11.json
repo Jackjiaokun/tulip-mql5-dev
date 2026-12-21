@@ -1,0 +1,38 @@
+{
+  "slot": 11,
+  "code": "N11",
+  "model": "models/EA2027_N11.onnx",
+  "onnx_path_in_terminal": "EA2027_N11.onnx",
+  "framework": "PyTorch TCN -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "temporal convolutional network + staged trailing",
+  "architecture": "4 dilated causal residual blocks, dilation 1/2/4/8, kernel 3, channels 24",
+  "input_shape": [
+    1,
+    32,
+    4
+  ],
+  "output_shape": [
+    1,
+    2
+  ],
+  "output": "tcn_out [p_up, vol_hat]",
+  "seq_len": 32,
+  "channels": [
+    "body_atr",
+    "range_atr",
+    "rsi_dev",
+    "pos20"
+  ],
+  "label_margin_atr": 0.6,
+  "train_dir_bars": 15430,
+  "train_vol_bars": 23492,
+  "val_bars": 3966,
+  "val_accuracy": 0.4742813918305598,
+  "high_conf_accuracy": 0.0,
+  "vol_correlation": 0.10303064585014265,
+  "vol_hat_median": 0.8148329854011536,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 11 TCN demo; not a production signal"
+}

@@ -1,4 +1,6 @@
 {
+  "slot": 1,
+  "code": "N01",
   "model": "models/EA2027_N01.onnx",
   "onnx_path_in_terminal": "EA2027_N01.onnx",
   "framework": "PyTorch -> ONNX opset12 float32, native MT5 OnnxRun",

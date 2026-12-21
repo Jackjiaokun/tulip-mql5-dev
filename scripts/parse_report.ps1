@@ -30,7 +30,14 @@ function Parse-Number([string]$s) {
 
 $netProfit = Parse-Number (Get-LabelValue '\u603B\u51C0\u76C8\u5229')
 $pf        = Parse-Number (Get-LabelValue '\u76C8\u5229\u56E0\u5B50')
-$dd        = Parse-Number (Get-LabelValue '\u6700\u5927\u51C0\u503C\u4E8F\u635F')
+$ddRaw     = Get-LabelValue '\u6700\u5927\u51C0\u503C\u4E8F\u635F'
+$dd        = Parse-Number $ddRaw
+# MT5 formats max equity drawdown as "1420.96 (12.69%)" -- extract the
+# percentage inside parentheses (relative to initial deposit) as the primary
+# drawdown figure; keep the raw money amount in MaxEquityDDAmount.
+$ddPct     = 0.0
+$ddPctMatch = [regex]::Match($ddRaw, '\(([0-9]+(?:\.[0-9]+)?)\s*%\)')
+if ($ddPctMatch.Success) { $ddPct = Parse-Number $ddPctMatch.Groups[1].Value }
 $trades    = [int](Parse-Number (Get-LabelValue '\u4EA4\u6613\u603B\u8BA1'))
 $wins      = Parse-Number (Get-LabelValue '\u76C8\u5229\u4EA4\u6613[^\r\n]*')
 $deposit   = Parse-Number (Get-LabelValue '\u521D\u59CB\u5165\u91D1')
@@ -56,7 +63,8 @@ $row = [pscustomobject]@{
     NetProfit  = $netProfit
     ReturnPct  = if ($deposit -gt 0) { [math]::Round($netProfit / $deposit * 100.0, 2) } else { 0.0 }
     ProfitFactor = $pf
-    MaxEquityDD = $dd
+    MaxEquityDD = $ddPct
+    MaxEquityDDAmount = $dd
     Trades     = $trades
     WinRate    = if ($trades -gt 0) { [math]::Round($wins / $trades * 100.0, 2) } else { 0.0 }
     Sharpe     = $sharpe

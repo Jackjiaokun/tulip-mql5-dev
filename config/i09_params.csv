@@ -1,0 +1,11 @@
+field,value
+model,HMM regime direction + confidence-gated ensemble (CUDA)
+train_sharpe,0.083
+valid_sharpe,0.2584
+test_sharpe,0.2427
+test_pf,1.2152
+test_trades,2516
+baseline_test_sharpe,0.2429
+baseline_test_pf,1.1912
+conf_threshold,0.525
+confidence_weights,0.0936834 0.0439258 0.019464

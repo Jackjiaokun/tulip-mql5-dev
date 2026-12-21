@@ -1,0 +1,71 @@
+{
+  "slot": 7,
+  "code": "N07",
+  "model": "models/EA2027_N07.onnx",
+  "onnx_path_in_terminal": "EA2027_N07.onnx",
+  "framework": "PyTorch -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "high-confidence direction classifier + staged breakeven EA",
+  "features": [
+    "mom1_atr",
+    "mom5_atr",
+    "mom20_atr",
+    "rsi14",
+    "ema20_dev",
+    "ema50_dev",
+    "ema20_50_spread",
+    "ema20_slope",
+    "atr_pct",
+    "pos20",
+    "atr_expand",
+    "pos50"
+  ],
+  "input_shape": [
+    1,
+    12
+  ],
+  "output_shape": [
+    1,
+    1
+  ],
+  "output": "sigmoid P(up) trained on decisive bars only",
+  "label_margin_atr": 0.6,
+  "normalization": "folded into ONNX graph (mean/std buffers)",
+  "mean": [
+    0.015026134438812733,
+    0.07312792539596558,
+    0.31816214323043823,
+    0.030637595802545547,
+    0.146236389875412,
+    0.36591920256614685,
+    0.21968235075473785,
+    0.07598714530467987,
+    2.5236339569091797,
+    0.07107745856046677,
+    -0.01347125880420208,
+    0.08687762916088104
+  ],
+  "std": [
+    0.6892386078834534,
+    1.433482050895691,
+    3.0266506671905518,
+    0.25509870052337646,
+    1.390668272972107,
+    2.3350391387939453,
+    1.2553342580795288,
+    0.6693480014801025,
+    0.8426257371902466,
+    0.5865129828453064,
+    0.12109984457492828,
+    0.5998363494873047
+  ],
+  "horizon_bars": 6,
+  "warmup_bars": 360,
+  "train_bars": 15242,
+  "val_bars": 3966,
+  "val_accuracy": 0.548915784165406,
+  "high_conf_accuracy": 0.5353982300884956,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 7 high-win-rate demo; breakeven + H4 gate in EA; not a production signal"
+}

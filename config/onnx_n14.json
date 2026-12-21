@@ -1,0 +1,47 @@
+{
+  "slot": 14,
+  "code": "N14",
+  "model": "models/EA2027_N14.onnx",
+  "onnx_path_in_terminal": "EA2027_N14.onnx",
+  "framework": "PyTorch SENet -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "SENet channel-attention residual + staged trailing",
+  "architecture": "in_proj 12-32 + 2 SE residual blocks (LayerNorm+Linear+SE dynamic channel reweight) + dual heads",
+  "input_shape": [
+    1,
+    12
+  ],
+  "output_shape": [
+    1,
+    2
+  ],
+  "output": "senet_out [p_up, vol_hat]",
+  "features": [
+    "mom1_atr",
+    "mom5_atr",
+    "mom20_atr",
+    "rsi14",
+    "ema20_dev",
+    "ema50_dev",
+    "ema20_50_spread",
+    "ema20_slope",
+    "atr_pct",
+    "pos20",
+    "atr_expand",
+    "pos50"
+  ],
+  "se_reduction": 4,
+  "label_margin_atr": 0.6,
+  "normalization": "folded into ONNX graph (mean/std buffers)",
+  "train_dir_bars": 15242,
+  "train_vol_bars": 23204,
+  "val_bars": 3966,
+  "val_accuracy": 0.5080685829551185,
+  "high_conf_accuracy": 0.5176010430247718,
+  "vol_correlation": 0.03921496306612682,
+  "vol_hat_median": 0.7830227017402649,
+  "attention_std": 0.04213707149028778,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 14 SENet demo; not a production signal"
+}

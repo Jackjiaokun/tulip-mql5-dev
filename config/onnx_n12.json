@@ -1,0 +1,41 @@
+{
+  "slot": 12,
+  "code": "N12",
+  "model": "models/EA2027_N12.onnx",
+  "onnx_path_in_terminal": "EA2027_N12.onnx",
+  "framework": "PyTorch selective diagonal SSM -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "state-space model + staged trailing",
+  "architecture": "selective diagonal SSM (S4D-style), 16 states, multi-scale decay 0.80..0.995, input-dependent write gate, 64-bar unrolled recurrence",
+  "input_shape": [
+    1,
+    64,
+    4
+  ],
+  "output_shape": [
+    1,
+    2
+  ],
+  "output": "ssm_out [p_up, vol_hat]",
+  "seq_len": 64,
+  "state_dim": 16,
+  "channels": [
+    "body_atr",
+    "range_atr",
+    "rsi_dev",
+    "pos20"
+  ],
+  "label_margin_atr": 0.6,
+  "train_dir_bars": 15408,
+  "train_vol_bars": 23460,
+  "val_bars": 3966,
+  "val_accuracy": 0.5158850226928896,
+  "high_conf_accuracy": 0.0,
+  "vol_correlation": 0.07244781888355352,
+  "vol_hat_median": 0.8005525469779968,
+  "ssm_decay_min": 0.4187142252922058,
+  "ssm_decay_max": 0.9323685169219971,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 12 SSM demo; not a production signal"
+}

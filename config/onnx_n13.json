@@ -1,0 +1,46 @@
+{
+  "slot": 13,
+  "code": "N13",
+  "model": "models/EA2027_N13.onnx",
+  "onnx_path_in_terminal": "EA2027_N13.onnx",
+  "framework": "PyTorch Fourier KAN -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "Fourier KAN (learnable activation) + staged trailing",
+  "architecture": "2 FourierKAN layers (12-16-16, grid=4 harmonics, learnable cos/sin coefficients per edge + linear base shortcut) + dual heads",
+  "input_shape": [
+    1,
+    12
+  ],
+  "output_shape": [
+    1,
+    2
+  ],
+  "output": "kan_out [p_up, vol_hat]",
+  "features": [
+    "mom1_atr",
+    "mom5_atr",
+    "mom20_atr",
+    "rsi14",
+    "ema20_dev",
+    "ema50_dev",
+    "ema20_50_spread",
+    "ema20_slope",
+    "atr_pct",
+    "pos20",
+    "atr_expand",
+    "pos50"
+  ],
+  "grid_harmonics": 4,
+  "label_margin_atr": 0.6,
+  "normalization": "folded into ONNX graph (mean/std buffers)",
+  "train_dir_bars": 15242,
+  "train_vol_bars": 23204,
+  "val_bars": 3966,
+  "val_accuracy": 0.4964699949571357,
+  "high_conf_accuracy": 0.4980744544287548,
+  "vol_correlation": 0.028239888398367337,
+  "vol_hat_median": 0.8554282784461975,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 13 Fourier KAN demo; not a production signal"
+}

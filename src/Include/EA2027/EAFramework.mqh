@@ -4,6 +4,9 @@
 #ifndef __EA2027_FRAMEWORK_MQH__
 #define __EA2027_FRAMEWORK_MQH__
 
+// EA2027 shared library release version: 1.01-1221 (2026-12-21)
+#define EA2027_LIB_VERSION "1.01-1221"
+
 #include <Trade/Trade.mqh>
 
 // Return current spread in points for a symbol.

@@ -1,0 +1,109 @@
+{
+  "purpose": "N07 pre-optimization ranges for MT5 genetic optimizer",
+  "note": "proxy backtest; confirm with MT5 tester Optimization=1 Model=2",
+  "top": [
+    {
+      "score": 0.8134165810499534,
+      "win": 0.8328393598103142,
+      "pf": 4.9822695035460995,
+      "equity": 2.7404935134545716,
+      "dd": 0.13195179710658966,
+      "n": 1687,
+      "params": {
+        "buy_p": 0.58,
+        "sell_p": 0.42,
+        "be_atr": 0.05,
+        "be_lock_points": 90,
+        "sl_atr": 2.0,
+        "tp_atr": 2.0
+      }
+    },
+    {
+      "score": 0.8121116819305033,
+      "win": 0.8340865074241446,
+      "pf": 5.027237354085603,
+      "equity": 2.795789730408091,
+      "dd": 0.14179039283393202,
+      "n": 1549,
+      "params": {
+        "buy_p": 0.62,
+        "sell_p": 0.48,
+        "be_atr": 0.05,
+        "be_lock_points": 90,
+        "sl_atr": 2.0,
+        "tp_atr": 3.0
+      }
+    },
+    {
+      "score": 0.8107117074509272,
+      "win": 0.8310502283105022,
+      "pf": 4.918918918918919,
+      "equity": 2.332976696674827,
+      "dd": 0.1242714031601242,
+      "n": 1095,
+      "params": {
+        "buy_p": 0.62,
+        "sell_p": 0.42,
+        "be_atr": 0.05,
+        "be_lock_points": 90,
+        "sl_atr": 2.0,
+        "tp_atr": 3.0
+      }
+    },
+    {
+      "score": 0.81011282067126,
+      "win": 0.823943661971831,
+      "pf": 4.68,
+      "equity": 3.4102956775909186,
+      "dd": 0.12788940410239447,
+      "n": 1562,
+      "params": {
+        "buy_p": 0.58,
+        "sell_p": 0.42,
+        "be_atr": 0.05,
+        "be_lock_points": 90,
+        "sl_atr": 2.0,
+        "tp_atr": 3.0
+      }
+    },
+    {
+      "score": 0.8092078285590758,
+      "win": 0.8380706287683032,
+      "pf": 5.175531914893617,
+      "equity": 1.9638014441138012,
+      "dd": 0.1412014745054131,
+      "n": 1161,
+      "params": {
+        "buy_p": 0.62,
+        "sell_p": 0.42,
+        "be_atr": 0.05,
+        "be_lock_points": 90,
+        "sl_atr": 2.0,
+        "tp_atr": 2.0
+      }
+    }
+  ],
+  "suggested_ranges": {
+    "InpBuyProb": [
+      0.58,
+      0.62
+    ],
+    "InpSellProb": [
+      0.42,
+      0.48
+    ],
+    "InpBreakevenAtr": [
+      0.05
+    ],
+    "InpBreakevenLock": [
+      90
+    ],
+    "InpSlAtr": [
+      2.0
+    ],
+    "InpTpAtr": [
+      2.0,
+      3.0
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//| EA2027-N01 OnnxSignal (ONNX environment demo)                     |
+//| EA2027-N01 OnnxSignal (ONNX slot 1 / classifier)                  |
 //| Serial: EA2027-N01 | Version: 1.00                                |
 //| Loads a native .onnx model via MQL5 OnnxRun and trades its         |
 //| 3-class direction output (down/flat/up). Features are reproduced   |

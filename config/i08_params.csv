@@ -1,0 +1,13 @@
+field,value
+model,"3-state Gaussian HMM + Kalman(1,1) constant velocity"
+train_nll,-3.824406
+samples,29403
+state_share_bear,0.2643
+state_share_range,0.4553
+state_share_bull,0.2804
+test_mean_ret_bear,-0.001
+test_mean_ret_range,0.00058
+test_mean_ret_bull,0.00098
+signal_buy,1188
+signal_sell,1128
+threshold,0.55

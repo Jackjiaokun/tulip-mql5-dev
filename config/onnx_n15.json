@@ -1,0 +1,48 @@
+{
+  "slot": 15,
+  "code": "N15",
+  "model": "models/EA2027_N15.onnx",
+  "onnx_path_in_terminal": "EA2027_N15.onnx",
+  "framework": "PyTorch Modern Hopfield -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "Modern Hopfield associative memory + stability-first risk engine",
+  "architecture": "in_proj 12-32 + Hopfield read (16 learned patterns, softmax retrieval) + FFN + dual heads",
+  "input_shape": [
+    1,
+    12
+  ],
+  "output_shape": [
+    1,
+    2
+  ],
+  "output": "hopfield_out [p_up, vol_hat]",
+  "features": [
+    "mom1_atr",
+    "mom5_atr",
+    "mom20_atr",
+    "rsi14",
+    "ema20_dev",
+    "ema50_dev",
+    "ema20_50_spread",
+    "ema20_slope",
+    "atr_pct",
+    "pos20",
+    "atr_expand",
+    "pos50"
+  ],
+  "n_patterns": 16,
+  "label_margin_atr": 0.6,
+  "normalization": "folded into ONNX graph (mean/std buffers)",
+  "train_dir_bars": 15242,
+  "train_vol_bars": 23204,
+  "val_bars": 3966,
+  "val_accuracy": 0.5075642965204236,
+  "high_conf_accuracy": 0.5152957171991842,
+  "vol_correlation": 0.05610803678586661,
+  "vol_hat_median": 0.7355014085769653,
+  "memory_top_weight": 0.0625,
+  "memory_entropy": 2.7725892066955566,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 15 Modern Hopfield demo; not a production signal"
+}

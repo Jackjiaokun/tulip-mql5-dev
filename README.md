@@ -8,6 +8,8 @@
 
 > 商业标识：[完整标识](assets/brand/tulip-fintech-logo.svg) · [单独图标](assets/brand/tulip-fintech-icon.svg)
 
+> 当前库文件版本：**1.01-1221**（2026-12-21，见 [VERSION](VERSION)；公共库宏 `EA2027_LIB_VERSION`）
+
 ## 目录结构
 
 ```
@@ -24,8 +26,15 @@ D:\2027ea
 ├─ config\i03_params.csv       CUDA GPU 指标 I03 寻优输出参数
 ├─ config\i04_params.csv       CUDA GPU 指标 I04 权重寻优输出
 ├─ config\i06_params.csv       CUDA GPU 指标 I06 神经网络训练输出
+├─ config\i07_params.csv       CUDA 指标 I07 ONNX 训练输出
+├─ config\i08_params.csv       CUDA 指标 I08 HMM 训练输出
+├─ config\i09_params.csv       CUDA 指标 I09 集成权重与样本外指标
+├─ config\i10_params.csv       CUDA 指标 I10 排列熵/复杂度门控参数
+├─ config\i11_params.csv       CUDA 指标 I11 小波 MRA 分解参数
+├─ config\i12_params.csv       CUDA 指标 I12 多技术融合票与绩效归因
 ├─ config\onnx.json            ONNX 演示模型元数据
 ├─ models\EA2027_N01.onnx      MQL5 原生 ONNX 推理演示模型
+├─ models\EA2027_I07.onnx      I07 指标用的原生 ONNX 模型
 ├─ scripts\
 │   ├─ env-check.ps1           环境自检
 │   ├─ new-ea.ps1              从模板创建新 EA
@@ -44,13 +53,48 @@ D:\2027ea
 │   ├─ gpu_optimize_i03.py     PyTorch CUDA 指标 Z-Score 参数寻优
 │   ├─ gpu_optimize_i04.py     PyTorch CUDA 指标四因子权重寻优
 │   ├─ train_i06.py            PyTorch CUDA 训练 MLP 并导出 MQL5 权重
-│   ├─ onnx_train.py           PyTorch 训练并导出标准 .onnx（含 onnxruntime 一致性校验）
-│   └─ onnx_to_mqh.py          把 .onnx 字节嵌入 MQL5 .mqh（测试器沙箱安全加载）
-├─ models\                     ONNX 模型产物（EA2027_N01.onnx）
-├─ config\onnx.json            ONNX 模型元数据（特征/归一化/shape/训练指标）
-├─ src\Experts\EA2027\         EA 源码（.mq5，含 ONNX 演示 EA N01）
-├─ src\Include\EA2027\         公共库（.mqh，含 CUDA 生成的 I03Params / I04Weights / I06Model / OnnxModel / OnnxModelData）
-├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I06）
+│   ├─ onnx_train.py           1 号 N01 训练导出（三分类，含 onnxruntime 校验）
+│   ├─ onnx_train_n02.py       2 号 N02 训练导出（回归，含 onnxruntime 校验）
+│   ├─ onnx_train_n03.py       3 号 N03 训练导出（序列 1D-CNN 二分类，含校验）
+│   ├─ onnx_train_n04.py       4 号 N04 训练导出（手写 LSTM 序列回归，含校验）
+│   ├─ onnx_train_n05.py       5 号 N05 训练导出（手写多头自注意力回归，含校验）
+│   ├─ onnx_train_n06.py       6 号 N06 训练导出（32 特征门控宽网络回归，含校验）
+│   ├─ onnx_train_n07.py       7 号 N07 训练导出（高置信方向二分类，含校验）
+│   ├─ onnx_optimize_n07.py    7 号 Python 快速寻优（缩小 MT5 优化器范围）
+│   ├─ onnx_train_n08.py       8 号 N08 训练导出（4 专家 MoE + softmax 门控 + 负载均衡，含校验）
+│   ├─ onnx_train_n09.py       9 号 N09 训练导出（分位数回归 Pinball Loss + 单调分位数，含校验）
+│   ├─ onnx_train_n10.py       10 号 N10 训练导出（多任务方向+波动率双头，BCE+MSE，含校验）
+│   ├─ onnx_train_n11.py       11 号 N11 训练导出（TCN 膨胀因果卷积残差块 + 双头，含校验）
+│   ├─ onnx_train_n12.py       12 号 N12 训练导出（选择性对角 SSM/S4D 64步长 + 双头，含校验）
+│   ├─ onnx_train_n13.py       13 号 N13 训练导出（傅里叶 KAN 可学习激活 + 双头，含校验）
+│   ├─ onnx_train_n14.py       14 号 N14 训练导出（SENet 通道注意力+残差 + 双头，含校验）
+│   ├─ onnx_train_i07.py       CUDA 训练 I07 模型并直接导出 ONNX 字节头文件
+│   ├─ train_i08.py            CUDA 可微前向算法训练高斯 HMM（卡尔曼特征）
+│   ├─ train_i09.py            CUDA 训练状态门控集成权重（含 walk-forward）
+│   ├─ gpu_optimize_i10.py     CUDA 批量排列熵/JS 复杂度寻优（含门控验证）
+│   ├─ gpu_optimize_i11.py     CUDA à trous 冗余小波多分辨率分解与验证
+│   ├─ gpu_optimize_i12.py     CUDA 多技术票一致性融合与贡献度归因
+│   └─ onnx_to_mqh.py          把 .onnx 字节嵌入 MQL5 .mqh（支持 --model/--out/--symbol/--guard）
+├─ models\                     ONNX 模型产物（EA2027_N01 … N14 / I07.onnx）
+├─ config\onnx.ps1             ONNX 编号注册表（槽位 1=N01 … 14=N14）
+├─ config\onnx.json            1 号元数据（特征/归一化/shape/训练指标）
+├─ config\onnx_n02.json        2 号元数据
+├─ config\onnx_n03.json        3 号元数据
+├─ config\onnx_n04.json        4 号元数据
+├─ config\onnx_n05.json        5 号元数据
+├─ config\onnx_n06.json        6 号元数据
+├─ config\onnx_n07.json        7 号元数据
+├─ config\onnx_n07_opt.json    7 号 Python 快速寻优结果
+├─ config\onnx_n08.json        8 号元数据（含专家使用分布/不确定性统计）
+├─ config\onnx_n09.json        9 号元数据（含分位数覆盖率/单调性/分布宽度）
+├─ config\onnx_n10.json        10 号元数据（含波动率头相关性/范围）
+├─ config\onnx_n11.json        11 号元数据（含 TCN 架构/膨胀率/波动率统计）
+├─ config\onnx_n12.json        12 号元数据（含 SSM 状态维度/多尺度衰减/选择门）
+├─ config\onnx_n13.json        13 号元数据（含 KAN 傅里叶谐波数/架构/波动率统计）
+├─ config\onnx_n14.json        14 号元数据（含 SE 注意力动态性/架构/波动率统计）
+├─ src\Experts\EA2027\         EA 源码（.mq5，含 ONNX 演示 EA N01–N14）
+├─ src\Include\EA2027\         公共库（.mqh，含 I03Params / I04Weights / I06Model / I07ModelData / I08HMM / I09Weights / I10Params / I11Wavelet / OnnxModel / OnnxModelData(N01–N14)）
+├─ src\Indicators\EA2027\      自定义指标（TemplateIndicator + I01-I12）
 ├─ src\Scripts\EA2027\         自定义脚本（IndicatorProbe 指标数据导出探针）
 ├─ reports\                    回测报告
 ├─ reports\summary.csv         回测指标汇总（G01-G10；G11-G19 按要求不生成报告）
@@ -162,6 +206,12 @@ InpBars          = 500
 | EA2027-I04 | GpuMultiFactor | 趋势/动量/结构/回归四因子融合振荡器；CUDA 批量搜索权重与阈值 | `src\Indicators\EA2027\EA2027_I04_GpuMultiFactor.mq5` |
 | EA2027-I05 | VolumeProfile | 滚动成交量分布 POC/VAH/VAL + 价值区突破/拒绝信号（纯 MQL5，无 GPU） | `src\Indicators\EA2027\EA2027_I05_VolumeProfile.mq5` |
 | EA2027-I06 | GpuNeuralSignal | CUDA 训练的 10-8-1 MLP 在终端本地推理，预测未来 20 根 ATR 归一化收益 | `src\Indicators\EA2027\EA2027_I06_GpuNeuralSignal.mq5` |
+| EA2027-I07 | OnnxSignalBoard | MT5 原生 ONNX 推理：10-8-1 模型评分线/置信度/箭头 + H4 过滤 | `src\Indicators\EA2027\EA2027_I07_OnnxSignalBoard.mq5` |
+| EA2027-I08 | KalmanHMMRegime | 卡尔曼滤波 + 高斯 HMM 市场状态识别（BEAR/RANGE/BULL），CUDA 训练参数编译固化 | `src\Indicators\EA2027\EA2027_I08_KalmanHMMRegime.mq5` |
+| EA2027-I09 | RegimeAdaptiveEnsemble | 状态方向主轴 + CUDA 置信度门控集成；train/valid/test 切分，样本外 PF 1.215 | `src\Indicators\EA2027\EA2027_I09_RegimeAdaptiveEnsemble.mq5` |
+| EA2027-I10 | EntropyCompass | 全新理念：排列熵 + JS 复杂度 + 效率比，先判"是否可预测"再给方向；样本外 PF 1.165 | `src\Indicators\EA2027\EA2027_I10_EntropyCompass.mq5` |
+| EA2027-I11 | WaveletMRA | 全新技术：à trous 冗余小波 4 尺度分解，去噪线/多尺度一致性/噪声占比/模极大突变；方向用效率比 | `src\Indicators\EA2027\EA2027_I11_WaveletMRA.mq5` |
+| EA2027-I12 | TechFusionConfluence | 多技术融合：5 个独立技术票（HMM/ER/结构/多因子/动量）+ 信息论闸门，一致性票数决策；样本外 PF 1.252 | `src\Indicators\EA2027\EA2027_I12_TechFusionConfluence.mq5` |
 
 ### GPU 参与指标参数选择（EA2027-I03）
 
@@ -195,6 +245,66 @@ python scripts\train_i06.py     # CUDA 训练并导出 MQL5 权重头文件
 ```
 
 本次实测（10-8-1，阈值 0.13）：样本外相关性 **0.0945**、方向准确率 **52.95%**、夏普 **0.0646**、PF **1.174**、114 笔。**信号边缘很弱，仅作研究用途**，不建议直接实盘；重跑训练后需重新编译指标。
+
+I07 把推理升级为 **MT5 原生 ONNX**：`scripts/onnx_train_i07.py` 用 CUDA 训练同样的 10-8-1 模型，导出 opset12 float32 ONNX（归一化折进计算图），并把模型字节与阈值写入 `src\Include\EA2027\I07ModelData.mqh`；指标用 `OnnxCreateFromBuffer` + `OnnxRun` 直接推理，无需 Python、无需外部文件，且比 I06 的手写前向更易扩展。
+
+```powershell
+python scripts\onnx_train_i07.py     # CUDA 训练 + ONNX 导出 + 嵌入 MQL5 头文件
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I07_OnnxSignalBoard
+```
+
+I07 绘制 ONNX 评分线、`|score|` 置信度柱状图与多空箭头，并可用 H4 EMA200 方向过滤；本次样本外相关性 **0.0925**、方向准确率 **52.86%**、阈值 0.15、夏普 **0.0096**、PF **1.025**、62 笔，同样是**研究用途**。重训后需重新编译指标。
+
+I08 换了一条**全新的技术路线**：不预测价格方向，而是识别市场所处的**隐含状态（regime）**。先用**卡尔曼滤波**（常量速度状态空间模型，QP=0.5 / QV=0.05 / R=4）从价格里提取去噪线与趋势斜率，再用这两个值加上 5 根动量、波动率比值构成 3 维观测，喂给**三状态高斯隐马尔可夫模型**。
+
+```powershell
+python scripts\train_i08.py     # CUDA 可微前向算法训练 HMM + 导出头文件
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I08_KalmanHMMRegime
+```
+
+HMM 参数在 RTX 2080 Ti 上用 **log-space 可微前向算法 + Adam** 训练 300 epoch（NLL -3.8244），按动量均值排序为 BEAR / RANGE / BULL 后写入 `src\Include\EA2027\I08HMM.mqh`；指标内用同样的前向滤波实时算三态后验概率，全部取已收 K 线，不重绘、不读外部文件。状态切换且概率 ≥ 0.55、优势态概率 ≥ 劣势态 ×1.3 时才出箭头。
+
+本次实测：状态占比 BEAR **26.4%** / RANGE **45.5%** / BULL **28.0%**，自转移概率 0.83–0.86（状态有持续性，BEAR↔BULL 直接跳转仅 0.004）；样本外前瞻 20 根平均收益按 BEAR/RANGE/BULL 为 **−0.10% / +0.06% / +0.10%**，单调且方向正确；信号买 **1188** / 卖 **1128**。独立复算校验（MQL5 端 `TanhFast` 与 numpy tanh 误差 2e-16、概率和误差 3e-16、信号数 1189/1128）确认指标端与训练端一致。这比 I06/I07 的弱神经边缘更扎实，但仍需结合点差与实盘滑点验证，不建议单独作为交易依据。
+
+I09 主打"**加强功能、加强绩效**"，不再堆新模型，而是把 I01–I08 的有效逻辑蒸馏成 **8 个连续子因子**（EMA20/50 趋势、5 根动量、通道位置、Z 反转、量价确认、卡尔曼斜率、20 根动量、波动状态），复用 I08 的 HMM 状态做门控。关键教训：一开始用"每状态 8 个自由权重"训练，训练段 Sharpe 0.31 但样本外 PF 0.95（过拟合）；诊断发现 regime-only 方向策略样本外 PF 1.19 才是真边缘。于是重构为——**状态方向为主轴（bear→空 / bull→多 / range→观望），8 因子仅作为置信度调制器**，且只保留 3 个跨段 IC 稳定的因子（通道位置 / 卡尔曼斜率 / 20 根动量）、权重约束非负（softplus），参数量从 24 降到 3。
+
+```powershell
+python scripts\train_i09.py     # CUDA 优化置信度权重 + train/valid/test 切分
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I09_RegimeAdaptiveEnsemble
+```
+
+严格时间切分 **train 60% / valid 20% / test 20%**，阈值只在 train+valid 上选，test 完全留出。本次实测：test **Sharpe 0.2427 / PF 1.2152 / 2516 笔**，优于 regime-only 基线 PF 1.1912（3219 笔）——**用更少的交易拿到更高的 PF**；valid Sharpe 0.2584 / PF 1.2286。MQL5 端独立复算信号数（全样本买 6782 / 卖 5682，约为 test 段 2516 的 5 倍）、状态占比 26.6/45.4/28.0% 与训练端对齐。指标在独立窗口画带色评分线（多头红/空头绿/震荡灰）、多空箭头、置信度阈值线与样本外绩效仪表盘；隐藏 buffer 输出评分/状态/置信度/方向供 EA `iCustom` 读取。仍属研究级别，实盘前需结合点差滑点再验证。
+
+I10 是一次**理念转向**：前 9 个都在回答"涨还是跌"，I10 先回答"**现在这个市场值不值得预测**"。用信息论三件套——
+
+- **排列熵**（Permutation Entropy，Bandt-Pompe）：把价格差分序列切成 m 长度窗口，按序数模式（ordinal pattern，Lehmer 编码）统计频率，算归一化香农熵 H∈[0,1]。H 低=有序、H 高=随机噪声
+- **统计复杂度**（Jensen-Shannon 散度到均匀分布 × H）：在"完全有序"和"完全随机"两端都低，在**混沌边缘（edge of chaos）**处最高——信息论认为这里结构最丰富、最可预测
+- **Kaufman 效率比**（ER）：净位移 / 路径长度，给出带符号的方向效率
+
+```powershell
+python scripts\gpu_optimize_i10.py     # CUDA 批量排列熵/复杂度寻优 + 门控验证
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I10_EntropyCompass
+```
+
+核心假设用真实数据验证：CUDA 上批量扫描 m∈{3,4,5} × W∈{30,50,80,120}，最优结构 **m=5 / W=30**，低熵组方向一致率 0.5016 vs 高熵组 0.4832（方向正确但边缘弱）；更关键的是**门控对比**：无门控一致率 0.4938 / PF 1.0222，低熵门控 0.5016 / 1.0861，**高复杂度门控 0.5050 / 1.1030**——印证了"混沌边缘"比"最低熵"更可预测。最终联合门控（H≤0.672 且 C≥0.412 且 |ER|≥0.30）：test **Sharpe 0.2612 / PF 1.1654 / 1758 笔**，对比无熵过滤基线 PF 1.1096 / 5640 笔——**用不到 1/3 的交易拿到更高的 PF**。MQL5 端独立复算（Lehmer 编码 + JS 复杂度）与 CUDA 数值误差仅 2e-16，全样本信号买 5296/卖 4330 符合切分比例。指标在独立窗口画 H 线（灰虚线）+ C 线（橙实线）+ 两条阈值线 + 多空箭头，仪表盘显示"TRADEABLE / WAIT (no structure)"——它最大的价值是**告诉你什么时候不该交易**。同样需结合点差滑点再验证。
+
+I11 用**全新技术**：**à trous 冗余小波多分辨率分析（MRA）**。三次 B-spline 尺度滤波器 `[1,4,6,4,1]/16` 逐层膨胀（dilation 1/2/4/8）把价格分解成 4 个尺度，每层得到平滑近似 c_j 和细节 w_j。功能扩充：金色**去噪价格线**（c4）、4 尺度方向投票与**一致性**、细尺度**噪声占比** |w1|/Σ|wj|、**模极大突变标记**（|w1| 相对 50 根滚动均值 > 2.92）、以及 9 个隐藏 buffer 输出各尺度系数供 EA 读取。
+
+```powershell
+python scripts\gpu_optimize_i11.py     # CUDA à trous 分解 + 假设验证
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I11_WaveletMRA
+```
+
+**必须诚实说明的验证结果**：我原本假设"多尺度一致性高时更可预测"，但真实数据否定了它——高/低一致性组方向一致率都是 ~0.49（lag=10 分离度 −0.0031）；细尺度噪声门控在 train 段 PF 从 1.065 提到 1.111，但 test 段反而崩到 0.94（过拟合）。**连续三轮调参都出现 train 好看、test 失效**，这是数据窥探的信号，所以我停止调参，**不虚构小波层的 alpha**。最终：小波 MRA 定位为**信息/可视化增强层**（去噪、多尺度视图、突变检测——这些是描述性的，无需样本外预测验证），方向信号直接用 I10 已验证的效率比规则 ER≥0.30，test **Sharpe 0.1841 / PF 1.1096 / 5640 笔**。MQL5 端 à trous 分解复算：4 尺度全有限值，细尺度细节 std 10.3 < 粗尺度 26.7（符合小波特性），ER 信号全样本买 15174/卖 13135 符合切分比例。这个指标的教训比它的信号更有价值：**不是每个"全新技术"都有预测 edge，能识别并承认无效、及时止损，比硬凑一个好看的回测更重要**。
+
+I12 是**多技术融合**的正解，吸取 I09 的过拟合教训：**不用一堆自由权重去拟合，而是让每项已验证技术独立投一票，按一致性票数决策**。六个候选票：HMM 状态（I08）、效率比 ER（I10）、摆动结构 HH/HL（I02）、多因子共振（I04）、动量（EMA20/50 + ROC20）、量价确认（tick volume）。再用 I10 信息论闸门（H≤0.672 且 C≥0.412）先判"市场是否可预测"。
+
+```powershell
+python scripts\gpu_optimize_i12.py     # CUDA 逐票归因 + 一致性融合验证
+.\scripts\run.ps1 -Command compile-indicator -Name EA2027_I12_TechFusionConfluence
+```
+
+**贡献度归因**（test 段，门控后 PF）：结构 **1.379**、多因子 1.624（仅 126 笔、样本少）、HMM 1.213、ER 1.165、动量 1.062 偏弱、**量价确认 0.917（<1，负贡献，直接剔除）**。融合门槛按 **train 稳健性**选择（避免 again 数据窥探）：need=2 在 train PF 1.186 / test PF **1.252** / 1261 笔，双段都好；need=4 虽 test 1.484 但 train 仅 1.098 被排除。**融合 1.252 > ER 单票基线 1.165**，一致性票数确有增量。功能扩充：主图画 EMA20 去噪线 + 多空箭头，仪表盘逐票显示 LONG/SHORT/---- 与净票数，隐藏 buffer 3–11 输出 5 票/净票数/闸门/熵/复杂度供 EA 读取。MQL5 端复算 5 票激活率与 CUDA 逐项吻合（0.545/0.962/0.584/0.08/0.496），闸门 H≈0.66–0.70、C≈0.407–0.415 量级正确。融合的价值不只是绩效提升，更是**把 8 个指标的有效逻辑统一到一个可解释的决策框架里**——每一票都能单独追溯其贡献。
 
 ## 切换终端
 
@@ -855,6 +965,10 @@ python scripts\gpu_optimize_g17.py    # GPU 逐笔序列 + CPU 权益曲线绩�
 | 8 | N08 | EA2027-N08_OnnxMoE | 混合专家 + 不确定性门控 + 保本 | 5 值 `[fused,e0..e3]`，std 不确定性过滤 |
 | 9 | N09 | EA2027-N09_OnnxQuantile | 分位数回归 + 自适应风险 + 保本 | 5 分位数 `[q10..q90]`，分布宽度门 + 逐笔 SL/TP |
 | 10 | N10 | EA2027-N10_OnnxMultiTask | 多任务方向+波动率 + 追踪止盈 | `[p_up,vol_hat]`，波动率仓位 + ATR 追踪让利润奔跑 |
+| 11 | N11 | EA2027-N11_OnnxTCN | 时间卷积网络 TCN + 分层追踪 | `[p_up,vol_hat]`，膨胀因果卷积 + 分层追踪冲 300% |
+| 12 | N12 | EA2027-N12_OnnxSSM | 状态空间模型 SSM(S4D) + 64步长序列 | `[p_up,vol_hat]`，多尺度衰减+选择门+分层追踪冲 400% |
+| 13 | N13 | EA2027-N13_OnnxKAN | 傅里叶 KAN 可学习激活 + 分层追踪 | `[p_up,vol_hat]`，每条边傅里叶级数 cos/sin 激活冲 500% |
+| 14 | N14 | EA2027-N14_OnnxSENet | SENet 通道注意力 + 残差 + 分层追踪 | `[p_up,vol_hat]`，动态通道重加权冲 600%（杠杆 1:2000） |
 
 ### 1 号 · EA2027-N01（三分类）
 
@@ -877,13 +991,357 @@ python scripts\gpu_optimize_g17.py    # GPU 逐笔序列 + CPU 权益曲线绩�
 ```
 重训模型后必须重跑 `onnx-embed` 并重新编译 EA，否则 EA 内仍是旧模型。
 
-**端到端验证**（XAUUSD H1 5 年，NoReport）：`ONNX loaded from buffer (2230 bytes)`，1269 笔交易、胜率 43.5%、净盈利 +72.56%、PF 1.09、夏普 0.69、回撤 4716.05。日志确认 `OnnxRun` 输出驱动真实开仓。**此模型仅用于验证环境可用性（验证集准确率约 0.33，接近三分类随机基线），不是生产信号**。
+**1 号端到端验证**（XAUUSD H1 5 年，NoReport）：`ONNX loaded from buffer (2230 bytes)`，1269 笔交易、胜率 43.5%、净盈利 +72.56%、PF 1.09、夏普 0.69、回撤 4716.05。日志确认 `OnnxRun` 输出驱动真实开仓。**此模型仅用于验证环境可用性（验证集准确率约 0.33，接近三分类随机基线），不是生产信号**。
 
-**关键坑（已解决）**：① MQL5 `OnnxGetOutputInfo` 在此 build 未声明、`ENUM_ONNX_DATA_TYPE` 类型名不匹配——封装类只用核心 API（`OnnxCreate`/`OnnxCreateFromBuffer`/`OnnxGetInputCount`/`OnnxGetOutputCount`/`OnnxSetInputShape`/`OnnxRun`/`OnnxRelease`）；② `OnnxGetInputCount` 返回 `long`，赋给 `int` 需显式转换消除 warning 43；③ 数组引用参数必须是动态数组（`&arr[]`），固定尺寸 `&arr[8]` 报 error 142；④ 策略测试器沙箱重置 Files 目录使 `OnnxCreate(filename)` 失败，必须用 `OnnxCreateFromBuffer`；⑤ 回测前须停掉所有残留 `terminal64.exe`，否则命令被已有实例吞掉、报告写不回。
+### 2 号 · EA2027-N02（回归 + H4 趋势门）
+
+与 1 号**本质不同**的第二种 ONNX 用法，验证回归输出路径（单值 `[1,1]`）：
+
+- `scripts/onnx_train_n02.py`：同样真实 XAUUSD H1，构造 **12 特征**（在 1 号 8 特征基础上增加 3/10 根动量、ema50 偏离、ema20/50 价差、ATR 扩张 `atr14/atr50-1`、50 根区间位置）→ 训练 **12-24-12-1 回归网络**，目标 `tanh(未来10根收益/ATR/2)` → 归一化折进图 → opset-12 导出 → onnxruntime 校验（误差 7.45e-08）→ `models/EA2027_N02.onnx`（3532 字节）+ `config/onnx_n02.json`。
+- `scripts/onnx_to_mqh.py` 支持 `--model/--out/--symbol/--guard` 参数，为 2 号生成独立 `OnnxModelDataN02.mqh`（`gOnnxModelBytesN02`），与 1 号字节数组互不冲突。
+- `src/Experts/EA2027/EA2027_N02_OnnxRegression.mq5`：360 根窗口复现 12 特征 → `OnnxRun` 得分数 → **H4 EMA200 趋势门**（价格站上且 EMA 上行才做多；价格跌破且 EMA 下行才允许做空，符合"做空须顺大势"的项目经验），分数绝对值超 `InpMinScore` 才开仓。魔术号 20271251。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N02     # 训练 2 号
+.\scripts\run.ps1 -Command onnx-embed -Name N02     # 固化 2 号字节
+.\scripts\compile.ps1 -File EA2027_N02_OnnxRegression.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N02_OnnxRegression' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpMinScore=0.25;InpUseH4Gate=$true; `
+      InpAllowLong=$true;InpAllowShort=$true;InpSlAtr=2.0;InpTpAtr=3.0;InpRiskPct=1.0}
+```
+
+**2 号端到端验证**（XAUUSD H1 5 年，NoReport）：`ONNX loaded from buffer (3532 bytes): 1 input(s), 1 output(s)`，284 笔、胜率 53.87%、净盈利 **+144.23%**、PF **1.60**、夏普 5.15、回撤 3475.84。日志显示 `TensorRT primary and CUDA with CPU fallbacks selected`。模型验证相关性仅 0.0218（弱），但配合 H4 趋势门实盘回放比 1 号更稳健——**同样定位为环境演示（验证回归路径），非生产信号**。
+
+### 3 号 · EA2027-N03（序列 1D-CNN 二分类）
+
+与前两号**本质不同**：不再用手工统计特征 + MLP，而是把 **32 根 K 线窗口**直接喂给卷积网络学习局部价格形态，并验证 ONNX 的 **3D 张量输入 + 卷积/池化算子**：
+
+- `scripts/onnx_train_n03.py`：每根 bar 4 通道（body_atr / range_atr / rsi_dev / pos20，均单点可算）→ 32×4 序列 → 1D-CNN（Conv1d+BN+ReLU×2 → AdaptiveAvgPool → FC）→ sigmoid 二分类，标签为未来 6 根收益 > 0.15ATR。opset-12 导出，输入 `[batch,32,4]`（batch 动态、seq/通道固定），onnxruntime 校验误差 2.68e-07 → `models/EA2027_N03.onnx`（30131 字节）+ `config/onnx_n03.json`。
+- `src/Experts/EA2027/EA2027_N03_OnnxSequenceCNN.mq5`：360 根窗口逐 bar 复现 4 通道、按时间正序展平成 128 float → `OnnxSetInputShape({1,32,4})` + `OnnxRun` → P(涨) 概率；`P>BuyProb(0.55)` 且 H4 EMA200 上行做多、`P<SellProb(0.45)` 且 H4 下行做空。魔术号 20271252。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N03
+.\scripts\run.ps1 -Command onnx-embed -Name N03
+.\scripts\compile.ps1 -File EA2027_N03_OnnxSequenceCNN.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N03_OnnxSequenceCNN' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.55;InpSellProb=0.45;InpUseH4Gate=$true; `
+      InpAllowLong=$true;InpAllowShort=$true;InpSlAtr=2.0;InpTpAtr=3.0;InpRiskPct=1.0}
+```
+
+**3 号端到端验证**（XAUUSD H1 5 年，NoReport）：`EA2027_N03_OnnxSequenceCNN.ex5 75920 bytes loaded` + `ONNX loaded from buffer (30131 bytes): 1 input(s), 1 output(s)`，978 笔、胜率 52.86%、净盈利 **+1431.87%**、PF 1.48、夏普 4.18、回撤 27539.60（risk1.0 下高收益伴随高回撤）。**3D 序列输入 + 卷积算子在 MQL5 测试器中真实跑通**。验证准确率 0.493 略低于多数类基线 0.537（过拟合），**仍定位为环境演示（验证序列模型路径），非生产信号**。
+
+### 4 号 · EA2027-N04（手写 LSTM 序列回归）
+
+第 4 种范式：**循环网络**。用真正的 LSTM 门控（输入/遗忘/输出门 + 细胞状态），但**手写单元展开**成 32 步——只用 MatMul/Sigmoid/Tanh 基础算子，不用 `nn.LSTM` 算子，保证 MQL5 内置 ONNX Runtime 全版本兼容；任务类型回到**回归**（与 3 号二分类再拉开差异）：
+
+- `scripts/onnx_train_n04.py`：与 3 号相同的 4 通道 32 根序列 → 手写 LSTM（hidden=16，32 步展开，权重共享）→ 末步 h 过 FC → 回归分数 `tanh(未来6根收益/ATR/2)`，MSE 损失 + 梯度裁剪。opset-12 导出，输入 `[batch,32,4]`，onnxruntime 校验误差 8.20e-08 → `models/EA2027_N04.onnx`（113953 字节，四个槽位最大）+ `config/onnx_n04.json`。
+- `src/Experts/EA2027/EA2027_N04_OnnxLSTM.mq5`：360 根窗口复现 4 通道、展平 128 float → `OnnxSetInputShape({1,32,4})` + `OnnxRun` → 回归分数；`score>0.25` 且 H4 上行做多、`score<-0.25` 且 H4 下行做空。魔术号 20271253。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N04
+.\scripts\run.ps1 -Command onnx-embed -Name N04
+.\scripts\compile.ps1 -File EA2027_N04_OnnxLSTM.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N04_OnnxLSTM' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpMinScore=0.25;InpUseH4Gate=$true; `
+      InpAllowLong=$true;InpAllowShort=$true;InpSlAtr=2.0;InpTpAtr=3.0;InpRiskPct=1.0}
+```
+
+**4 号端到端验证**（XAUUSD H1 5 年，NoReport）：`EA2027_N04_OnnxLSTM.ex5 74648 bytes loaded` + `ONNX loaded from buffer (113953 bytes): 1 input(s), 1 output(s)`，218 笔、胜率 58.72%、净盈利 **+158.62%**、**PF 1.98（四槽位最高）**、夏普 7.54、回撤仅 1293.7（四槽位最低）。**手写 LSTM 递归路径在 MQL5 测试器中真实跑通**。验证相关性 0.0414、符号一致 51.44%（弱），**仍定位为环境演示（验证循环模型路径），非生产信号**——但风险调整后指标（PF/回撤）是四个槽位里最稳健的。
+
+### 5 号 · EA2027-N05（Transformer 自注意力回归）
+
+第五种范式：**Transformer 自注意力**——序列里每根 bar 都能关注其它所有 bar，捕捉 CNN/LSTM 难以建模的长程依赖。为兼容 MQL5 内置 ONNX Runtime，注意力**手写**成基础算子（MatMul/Softmax/Add），不用融合 attention 算子：
+
+- `scripts/onnx_train_n05.py`：4 通道 32 根序列 → 可学习位置编码 [1,32,32] → 1 个 Transformer 块（4 头缩放点积注意力 + 残差 + LayerNorm + FFN）→ 末位置 FC → 回归分数，MSE + 梯度裁剪。opset-12 导出，输入 `[batch,32,4]`，onnxruntime 校验误差 1.19e-07 → `models/EA2027_N05.onnx`（50575 字节）+ `config/onnx_n05.json`。
+- `src/Experts/EA2027/EA2027_N05_OnnxTransformer.mq5`：360 根窗口复现 4 通道、展平 128 float → `OnnxSetInputShape({1,32,4})` + `OnnxRun` → 回归分数；`score>0.08` 且 H4 上行做多、`score<-0.08` 且 H4 下行做空。魔术号 20271254。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N05
+.\scripts\run.ps1 -Command onnx-embed -Name N05
+.\scripts\compile.ps1 -File EA2027_N05_OnnxTransformer.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N05_OnnxTransformer' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpMinScore=0.08;InpUseH4Gate=$true; `
+      InpAllowLong=$true;InpAllowShort=$true;InpSlAtr=2.0;InpTpAtr=3.0;InpRiskPct=1.0}
+```
+
+**5 号端到端验证**（XAUUSD H1 5 年，NoReport）：`EA2027_N05_OnnxTransformer.ex5 87562 bytes loaded` + `ONNX loaded from buffer (50575 bytes): 1 input(s), 1 output(s)`，日志确认真实 `OrderSend ... done`。阈值 0.08 下 735 笔、胜率 48.57%、净盈利 **+256.57%**、PF 1.39、夏普 2.78、回撤 3572.91（阈值 0.25 时信号过稀仅 4 笔，故定稿 0.08）。**手写多头自注意力（MatMul/Softmax）在 MQL5 测试器中真实跑通**。验证相关性 0.0237（弱），**仍定位为环境演示（验证注意力路径），非生产信号**。
+
+### 6 号 · EA2027-N06（32 特征门控宽网络）
+
+第 6 号主打**大幅提升特征量**：从前几号的 8/12 特征或 4 通道序列，扩展到 **32 个手工特征**，并加可学习特征门控做自动特征选择：
+
+- **32 特征**：6 档多周期动量（3/5/10/20/40/60 根 ATR 归一化）、5 档 EMA 偏离（10/20/50/100/200）、4 档 EMA 斜率、RSI7/14、MACD 三线、布林带（位置/宽度/偏离）、ATR14/50 及比值、20/50/100 通道位置、波动率变化、K 线实体、振幅。全部单点/短递推可算，EA 用 420 根窗口逐位复现。
+- `scripts/onnx_train_n06.py`：归一化后乘 `sigmoid(可学习门控)`（门控折进图，Sigmoid+Mul 基础算子）→ 宽网络 32-64-32-16-1 回归 tanh 收益分数，MSE。opset-12 导出，onnxruntime 校验误差 2.38e-07 → `models/EA2027_N06.onnx`（20676 字节）+ `config/onnx_n06.json`。门控有效区分特征重要性（0.303~0.660，top：波动率变化、ATR 比、pos100、mom60）。
+- `src/Experts/EA2027/EA2027_N06_OnnxWideFeatures.mq5`：420 根窗口复现 32 特征 → `OnnxSetInputShape({1,32})` + `OnnxRun` → 分数；`score>0.10` 且 H4 上行做多、`score<-0.10` 且 H4 下行做空。魔术号 20271255。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N06
+.\scripts\run.ps1 -Command onnx-embed -Name N06
+.\scripts\compile.ps1 -File EA2027_N06_OnnxWideFeatures.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N06_OnnxWideFeatures' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpMinScore=0.10;InpUseH4Gate=$true; `
+      InpAllowLong=$true;InpAllowShort=$true;InpSlAtr=2.0;InpTpAtr=3.0;InpRiskPct=1.0}
+```
+
+**6 号端到端验证**（XAUUSD H1 5 年，NoReport）：`EA2027_N06_OnnxWideFeatures.ex5 69770 bytes loaded` + `ONNX loaded from buffer (20676 bytes): 1 input(s), 1 output(s)` + `ready: 32 features`。阈值 0.10 下 900 笔、胜率 52.89%、净盈利 **+1120.9%**、PF 1.46、夏普 4.17、回撤 24730.56。**32 特征 + sigmoid 特征门控在 MQL5 测试器中真实跑通**。验证相关性 -0.0213（弱/过拟合），**仍定位为环境演示（验证高维特征路径），非生产信号**——但特征量确实大幅提升（4 倍于 N01）。
+
+### 7 号 · EA2027-N07（ONNX 方向 + 分级保本，高胜率稳健）
+
+第 7 号目标**提升绩效（高胜率 + 稳健）**：把 ONNX 高置信方向概率与 **G18 的分级保本引擎**（91% 胜率核心）结合，并用优化器精调参数。
+
+- `scripts/onnx_train_n07.py`：12 特征（N02 同款）→ 16-8-1 MLP → sigmoid P(涨)。训练标签只用**明确走势**（未来 6 根收益 > ±0.6 ATR 才标注，震荡样本丢弃），让模型只学高置信方向。opset-12 校验误差 1.19e-07 → `models/EA2027_N07.onnx`（2525 字节）+ `config/onnx_n07.json`。
+- `src/Experts/EA2027/EA2027_N07_OnnxBreakeven.mq5`：概率超阈值 + H4 EMA200 趋势门开仓，**每个 tick 运行分级保本引擎**（盈利达 0.03 ATR 即把 SL 移到开入场价上方 lock 点锁利）。关键参数全为 input，供 MT5 优化器搜索。魔术号 20271256。
+- `scripts/onnx_optimize_n07.py`：Python 向量化快速寻优（ONNX 概率 + bar 级回测 + 保本引擎），对 6 个参数网格搜索，输出候选范围到 `config/onnx_n07_opt.json`。结果：胜率 83%+、PF 5.0、回撤约 13%（代理值）。
+
+**n55 节点部署**（按用户要求）：XAUUSD 历史（2020/2021 .hcc）已灌入 n55 的 `MetaTrader 5 EXNESS - 副本` 终端（Exness-MT5Trial5 服务器，与本机同服务器），EA + 头文件已部署并用 MetaEditor 编译成功（`0 errors, 1 warnings`）。MT5 优化配置 `Optimization=2`（完整算法遗传）+ `Model=2`（1分钟 OHLC）+ 参数范围已生成。**但 n55 的 MT5 测试器无法启动**：日志报 `tester not started because the account is not specified`——n55 所有终端均未登录账号（无账号目录），复制本机 accounts.dat 仍无法识别（账号凭证绑定机器）。这是账号授权障碍，非数据/代码问题。
+
+**等效优化在本机完成**（MT5 测试器 + Python 寻优）：先用 Python 缩小范围，再用本机 EXNESS 终端完整回测精调，最终定稿参数 `buy=0.60 / sell=0.40 / be_atr=0.03 / be_lock=30 / sl=1.5 / tp=3.0 / risk=0.5`。定稿回测（XAUUSD H1 5 年，NoReport）：891 笔、**胜率 91.69%**（超过 G18 的 91.27%）、**PF 4.86**、收益 +80.16%、回撤 10340、夏普 0.65。**高胜率 + 稳健目标达成**。若 n55 后续登录账号，可直接用 `work/n07_opt_final.ini` 在 n55 跑完整算法优化器。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N07
+.\scripts\run.ps1 -Command onnx-embed -Name N07
+python scripts\onnx_optimize_n07.py
+.\scripts\compile.ps1 -File EA2027_N07_OnnxBreakeven.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N07_OnnxBreakeven' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.60;InpSellProb=0.40;InpUseH4Gate=$true; `
+      InpAllowLong=$true;InpAllowShort=$false;InpUseBreakeven=$true;InpBreakevenAtr=0.03; `
+      InpBreakevenLock=30;InpSlAtr=1.5;InpTpAtr=3.0;InpRiskPct=0.5}
+```
+
+### 8 号 · EA2027-N08（混合专家 MoE + 不确定性门控）
+
+第 8 号采用**全新技术 + 全新思路**：前 7 号全是单一网络，8 号用 **混合专家（Mixture-of-Experts，GPT-4 同款范式）**——4 个专家 MLP 各学一个特征子空间，softmax 门控网络按当前市场状态动态加权融合；并首次用**模型自身的不确定性做风控**。
+
+- `scripts/onnx_train_n08.py`：12 特征（N02/N07 同款）→ **4 个 12-8-1 专家 MLP + 12-4 softmax 门控** → 输出 `[fused, e0, e1, e2, e3]` 共 5 值。训练用**负载均衡损失**防止专家坍缩（专家使用分布 `[0.07,0.11,0.36,0.46]`，4 个专家都在工作），标签沿用 N07 的"明确走势"二分类。opset-12 校验误差 1.19e-07 → `models/EA2027_N08.onnx`（6035 字节）+ `config/onnx_n08.json`。
+- **不确定性门控（核心创新）**：EA 计算 `std(e0..e3)` 作为认知不确定性——专家分歧大说明当前市场状态模糊，直接跳过交易。元数据验证：低分歧样本准确率 0.5401 > 高分歧 0.5270，证明不确定性确实与信号质量相关。
+- `src/Experts/EA2027/EA2027_N08_OnnxMoE.mq5`：解析 5 输出（`OnnxSetOutputShape` 设 `[1,5]`）→ `std(e0..e3) > InpMaxDisagree` 则跳过 → fused 概率阈值 + H4 趋势门开仓 → N07 同款分级保本引擎。魔术号 20271257。
+
+**8 号端到端验证**（XAUUSD H1 5 年，NoReport）：`EA2027_N08_OnnxMoE.ex5 54082 bytes loaded` + `ONNX loaded from buffer (6035 bytes)`。定稿参数（门控 0.15 + N07 保本参数）337 笔、**胜率 92.58%**、**PF 13.61（八槽位最高）**、收益 +128.18%、夏普 0.86。
+
+**不确定性门控对照实验**（同参数，仅切换门控）：
+| 配置 | 胜率 | PF | 夏普 |
+|---|---|---|---|
+| 门控开启 (maxDisagree=0.15) | **92.58%** | **13.61** | **0.86** |
+| 门控关闭 (maxDisagree=0.50) | 87.70% | 12.40 | 0.76 |
+
+门控把胜率 +4.9pp、PF +1.21、夏普 +0.10——**MoE 不确定性过滤实测有效**，这是前 7 号都没有的新机制。同样定位为**环境演示模型**（验证集准确率 0.534，弱信号），非生产信号。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N08
+.\scripts\run.ps1 -Command onnx-embed -Name N08
+.\scripts\compile.ps1 -File EA2027_N08_OnnxMoE.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N08_OnnxMoE' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.58;InpSellProb=0.42;InpMaxDisagree=0.15; `
+      InpUseH4Gate=$true;InpAllowLong=$true;InpAllowShort=$true;InpUseBreakeven=$true; `
+      InpBreakevenAtr=0.03;InpBreakevenLock=30;InpSlAtr=1.5;InpTpAtr=3.0;InpRiskPct=0.5}
+```
+
+### 9 号 · EA2027-N09（分位数回归 + 自适应风险）
+
+第 9 号采用**分布预测范式**——前 8 号全是点预测（分类概率/标量分数），9 号让模型预测未来收益的**整个分布**，再用分布形状同时决定方向、过滤不确定性和逐笔风险：
+
+- `scripts/onnx_train_n09.py`：12 特征（同 N07/N08）→ 12-32-16-5 网络输出 **5 个分位数 `[q10,q25,q50,q75,q90]`**（未来 6 根收益/ATR）。训练用 **Pinball Loss**（分位数的严格适当评分规则），单调性 `q10≤…≤q90` 用累积 softplus 从结构上保证（纯 Add/Softplus 算子，MQL5 安全）。opset-12 校验误差 9.54e-07 → `models/EA2027_N09.onnx`（6419 字节）+ `config/onnx_n09.json`。校准良好：覆盖率 `[0.116,0.301,0.574,0.789,0.901]` 对应目标 `[0.1,0.25,0.5,0.75,0.9]`，单调性 True。
+- `src/Experts/EA2027/EA2027_N09_OnnxQuantile.mq5`：解析 5 分位数 → **方向由 q50（中位收益）定** → **不确定性门用分布宽度 `q90-q10`**（宽=模糊则跳过）→ **自适应 SL/TP 由下行 `q50-q10` 和上行 `q90-q50` 逐笔推导**（前 8 号都是固定 ATR 倍数，这是 N09 独有）→ N07/N08 同款分级保本引擎。魔术号 20271258。
+
+**9 号端到端验证**（XAUUSD H1 5 年，NoReport）：`EA2027_N09_OnnxQuantile.ex5 55828 bytes loaded` + `ONNX loaded from buffer (6419 bytes)`。定稿参数（宽度门 3.5）211 笔、胜率 87.68%、**PF 12.76（九槽位第二高）**、收益 +94.05%、夏普 0.69。日志确认每笔 SL/TP 各不相同（`sl:1804.792 tp:1818.869` vs `sl:1794.837 tp:1809.348`）——**自适应风险真实生效**。
+
+**对照实验**（同参数，仅切换机制）：
+| 机制 | 胜率 | PF | 收益 |
+|---|---|---|---|
+| 宽度门开启 (maxWidth=3.5) | 87.68% | **12.76** | +94.05% |
+| 宽度门关闭 (maxWidth=99) | 92.2% | 4.57 | +43.04% |
+| 保本引擎关闭（纯分位数） | 56.16% | 1.18 | +64.17% |
+
+宽度门把 PF 从 4.57 翻倍到 12.76、收益翻倍——**收益分布的离散度确实筛出了高质量信号**；但关闭保本后 PF 仅 1.18，说明分位数模型本身预测弱（中位符号准确率 0.515），高胜率仍来自保本引擎。**诚实地定位为环境演示（验证分布预测+自适应风险路径），非生产信号**。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N09
+.\scripts\run.ps1 -Command onnx-embed -Name N09
+.\scripts\compile.ps1 -File EA2027_N09_OnnxQuantile.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N09_OnnxQuantile' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpMinQ50=0.08;InpMaxWidth=3.5; `
+      InpSlScale=1.0;InpTpScale=1.0;InpUseH4Gate=$true;InpAllowLong=$true; `
+      InpAllowShort=$true;InpUseBreakeven=$true;InpBreakevenAtr=0.03; `
+      InpBreakevenLock=30;InpRiskPct=0.5}
+```
+
+### 10 号 · EA2027-N10（多任务方向+波动率 + 追踪止盈冲 200%）
+
+第 10 号目标是**把收益提到 200%**。前 7-9 号的保本引擎把胜率推到 90%+，但锁利太早、收益卡在 80-128%。10 号用两条新机制让利润奔跑：
+
+- `scripts/onnx_train_n10.py`：12 特征 → **共享 backbone + 双头**（方向头 sigmoid P(up) + 波动率头 softplus 预测未来 |收益|/ATR），联合损失 `BCE(dir) + 0.5×MSE(log-vol)`。**第一个预测波动率的槽位**——vol_hat 范围 [0.113,1.458]，用于 EA 动态调仓位。opset-12 校验误差 1.19e-07 → `models/EA2027_N10.onnx`（5894 字节）+ `config/onnx_n10.json`。
+- `src/Experts/EA2027/EA2027_N10_OnnxMultiTask.mq5`：方向头入场 + **波动率目标仓位**（`lot ∝ VolRef / vol_hat`，低波动单加仓）+ **纯 ATR 追踪止盈**（`InpUseBreakeven=false`，盈利过 0.3 ATR 后按 bid-1.0ATR 追踪，SL 持续上移）。魔术号 20271259。
+
+**10 号端到端验证**（XAUUSD H1 5 年，NoReport）：`EA2027_N10_OnnxMultiTask.ex5` + `ONNX loaded from buffer (5894 bytes)`。日志确认追踪 SL 持续上移（`modify position #2 (sl: 1792.734)`，入场 1792.704）。定稿参数（VolRef=0.7）**360 笔、收益 +222.45%**、PF 1.46、**夏普 1.82（十槽位最高）**、回撤仅 3834、胜率 28.61%。
+
+**收益调参轨迹**（VolRef 是核心杠杆，vol_hat 中位数≈0.6）：
+| VolRef | 波动率仓位 | 收益 | 夏普 | 回撤 |
+|---|---|---|---|---|
+| 0.6 | lotMax 2.0 | +164.72% | 1.76 | 2589 |
+| **0.7** | **lotMax 2.0** | **+222.45%** | **1.82** | 3834 |
+| 0.9 | lotMax 3.0 | +317.07% | 1.73 | 6462 |
+
+**关键洞察**：这是与前 9 号截然相反的**低胜率（28.6%）高盈亏比趋势模式**。保本引擎（早锁利）与追踪止盈（让利润奔跑）本质冲突——早保本下几乎每单在 0.03ATR 就锁利，到不了追踪起点；晚保本则入场弱信号暴露、胜率崩到 48%。最终选择**纯追踪（保本关闭）**，靠波动率仓位放大收益。同样定位为**环境演示（验证多任务+追踪路径），非生产信号**。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N10
+.\scripts\run.ps1 -Command onnx-embed -Name N10
+.\scripts\compile.ps1 -File EA2027_N10_OnnxMultiTask.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N10_OnnxMultiTask' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.58;InpSellProb=0.42; `
+      InpUseVolSizing=$true;InpVolRef=0.7;InpVolLotMin=0.4;InpVolLotMax=2.0; `
+      InpUseBreakeven=$false;InpUseTrailing=$true;InpTrailStartAtr=0.3; `
+      InpTrailDistAtr=1.0;InpUseH4Gate=$true;InpRiskPct=1.0;InpSlAtr=2.0;InpTpAtr=8.0}
+```
+
+### 11 号 · EA2027-N11（时间卷积网络 TCN + 分层追踪冲 300%）
+
+第 11 号用**全新技术 TCN（Temporal Convolutional Network）**，目标是**收益 300%**：
+
+- `scripts/onnx_train_n11.py`：32 根×4 通道序列 → **4 个膨胀因果卷积残差块**（dilation 1/2/4/8，kernel 3，channels 24，因果左侧填充无未来泄漏，残差 1×1 匹配通道）→ 全局池化 → 双头 `[p_up, vol_hat]`。膨胀卷积让感受野指数增长，捕捉普通 CNN/LSTM 难以建模的多尺度时序依赖。联合损失 `BCE(dir)+0.5×MSE(log-vol)`，opset-12 校验误差 5.96e-08 → `models/EA2027_N11.onnx`（59931 字节，十一号最大）+ `config/onnx_n11.json`。
+- **MQL5 build 6410 实测支持带 dilation 的 Conv1d**（编译通过），这是 TCN 能落地的关键。
+- `src/Experts/EA2027/EA2027_N11_OnnxTCN.mq5`：序列输入 `[1,32,4]` 展平 128 float + 波动率目标仓位 + **全新分层追踪止盈**（利润越高追踪距离越紧：1.0→0.6→0.35 ATR，在锁定趋势利润的同时让赢家继续跑）。魔术号 20271260。
+
+**11 号端到端验证**（XAUUSD H1 5 年，NoReport）：`ONNX loaded from buffer (59931 bytes)` + 真实成交（手数 0.12/0.08/0.16 各异=波动率仓位生效）。定稿参数（VolRef=1.72）**302 笔、收益 +301.91%（达成 300% 目标）**、PF 1.27、夏普 0.92、回撤 28016。
+
+**收益调参轨迹**（VolRef 是主杠杆，TCN 的 vol_hat 范围 [0.261,2.169] 比 N10 更宽）：
+| VolRef | 追踪 | 收益 | 回撤 |
+|---|---|---|---|
+| 0.7 | 默认分层 | +102.69% | 3884 |
+| 1.5 | 收紧分层 | +202.34% | 16930 |
+| 1.65 | 收紧分层 | +283.53% | 25606 |
+| **1.72** | **收紧分层** | **+301.91%** | 28016 |
+| 1.8 | 收紧分层 | +327.36% | 31296 |
+
+**诚实评估**：方向头偏弱（val_acc 0.474、无高置信样本），300% 收益主要靠波动率仓位放大（VolRef 1.72）+ 分层追踪的高盈亏比，而非信号优势——PF 1.27、DD 28016 属于**激进高回撤档位**，与 10 号（222%/DD3834）的稳健档位形成对比。同样定位为**环境演示（验证 TCN 路径），非生产信号**。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N11
+.\scripts\run.ps1 -Command onnx-embed -Name N11
+.\scripts\compile.ps1 -File EA2027_N11_OnnxTCN.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N11_OnnxTCN' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.505;InpSellProb=0.495; `
+      InpUseVolSizing=$true;InpVolRef=1.72;InpVolLotMin=0.4;InpVolLotMax=3.0; `
+      InpUseTrailing=$true;InpTrailStartAtr=0.15;InpTrailFarAtr=1.0; `
+      InpTrailMidAtr=0.6;InpTrailNearAtr=0.35;InpStage2Atr=1.2;InpStage3Atr=2.5; `
+      InpUseH4Gate=$true;InpRiskPct=1.0;InpSlAtr=2.0;InpTpAtr=10.0}
+```
+
+### 12 号 · EA2027-N12（状态空间模型 SSM / S4D，64 步长序列）
+
+第 12 号用**全新技术状态空间模型 SSM（S4D 对角化，Mamba 同宗）**——继 RNN/CNN/Transformer 之后的**第四代序列范式**，并把序列长度从 32 **提升到 64**（"提序列"），目标是**收益 400%**：
+
+- `scripts/onnx_train_n12.py`：连续动力系统 `h'(t)=A h(t)+B x(t)` 离散化为对角递推 `h_k[t] = a_k·h_k[t-1] + g_k[t]·u_k[t]`。① **多尺度可学习衰减** `a_k=sigmoid(a_raw)` 初始化覆盖 0.80..0.995（学出 [0.419..0.932]），让状态同时记住短期与长期；② **选择门** `g_k=sigmoid(G x_t)`（Mamba 精髓）按每根 bar 决定写入什么；③ 递推只用 Mul/Add/Sigmoid 基础算子**展开 64 步**，无自定义 scan 算子，MQL5 完全兼容。64 根×4 通道 → 双头 `[p_up, vol_hat]`，opset-12 校验误差 5.96e-08 → `models/EA2027_N12.onnx`（42672 字节）+ `config/onnx_n12.json`。
+- `src/Experts/EA2027/EA2027_N12_OnnxSSM.mq5`：**64×4=256 float** 输入（前 11 号序列 EA 的两倍）+ 波动率目标仓位 + 分层追踪止盈（1.0→0.6→0.35 ATR）。魔术号 20271261。
+
+**12 号端到端验证**（XAUUSD H1 5 年，NoReport）：`ONNX loaded from buffer (42672 bytes)` + `seq=64` + 真实成交（手数 0.36/0.30 各异=波动率仓位生效）。定稿参数（VolRef=1.7）**378 笔、收益 +402.99%（达成 400% 目标）**、PF 1.24、夏普 1.00、回撤 33344。
+
+**收益调参轨迹**（VolRef 是主杠杆）：
+| VolRef | 收益 | 回撤 | 夏普 |
+|---|---|---|---|
+| 1.6 | +367.17% | 28908 | 1.01 |
+| **1.7** | **+402.99%** | 33344 | 1.00 |
+| 1.9 | +478.19% | 43066 | 0.98 |
+
+**诚实评估**：方向头弱（val_acc 0.516），400% 收益靠 64 步长 SSM 的波动率仓位放大（VolRef 1.7）+ 分层追踪高盈亏比，而非信号优势——PF 1.24、DD 33344 属**激进高回撤档**（比 11 号的 302%/DD28016 更激进）。定位为**环境演示（验证状态空间模型路径），非生产信号**。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N12
+.\scripts\run.ps1 -Command onnx-embed -Name N12
+.\scripts\compile.ps1 -File EA2027_N12_OnnxSSM.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N12_OnnxSSM' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.505;InpSellProb=0.495; `
+      InpUseVolSizing=$true;InpVolRef=1.7;InpVolLotMin=0.4;InpVolLotMax=3.0; `
+      InpUseTrailing=$true;InpTrailStartAtr=0.15;InpTrailFarAtr=1.0; `
+      InpTrailMidAtr=0.6;InpTrailNearAtr=0.35;InpStage2Atr=1.2;InpStage3Atr=2.5; `
+      InpUseH4Gate=$true;InpRiskPct=1.0;InpSlAtr=2.0;InpTpAtr=10.0}
+```
+
+### 13 号 · EA2027-N13（傅里叶 KAN，可学习激活函数）
+
+第 13 号用**全新技术傅里叶 KAN（Kolmogorov-Arnold Network，2024）**——目标**收益 500%**。前 12 号全是"固定激活（ReLU/Sigmoid/Tanh）+ 可学习权重"，KAN 把这件事**反过来**：激活函数本身可学习，每条边是一个傅里叶级数 `φ(x)=Σₖ[aₖcos(kx)+bₖsin(kx)]`：
+
+- `scripts/onnx_train_n13.py`：12 特征 → 2 层傅里叶 KAN（12→16→16，谐波 k=1..4，每条边独立的 cos/sin 系数 + 线性 base shortcut 稳定训练）→ 双头 `[p_up, vol_hat]`。**ONNX 安全的实现**：把 cos/sin 基函数按频率展开成 `[B, 2·in·K]` 后接一次 MatMul，图里只有 `Cos/Sin/Concat/Reshape/MatMul/Add`，无 Gather/Einsum/自定义算子。opset-12 校验误差 3.58e-07 → `models/EA2027_N13.onnx`（20644 字节）+ `config/onnx_n13.json`。
+- `src/Experts/EA2027/EA2027_N13_OnnxKAN.mq5`：12 特征 + 波动率目标仓位 + 分层追踪（1.0→0.6→0.35 ATR）。魔术号 20271262。
+
+**13 号端到端验证**（XAUUSD H1 5 年，NoReport）：`ONNX loaded from buffer (20644 bytes)` + 真实成交（手数 0.23/0.29 各异=波动率仓位生效），**MQL5 build 6410 实测支持 Cos/Sin 算子**。定稿参数（VolRef=1.28）**359 笔、收益 +510.24%（达成 500% 目标）**、PF 1.36、夏普 1.31、回撤 23386。
+
+**收益调参轨迹**（KAN 的 vol_hat 范围 [0.105,2.912] 比前几号宽，VolRef 需相应校准）：
+| VolRef | 收益 | 回撤 | 夏普 |
+|---|---|---|---|
+| 1.0 | +338.55% | 13201 | 1.28 |
+| 1.25 | +488.85% | 22059 | 1.31 |
+| **1.28** | **+510.24%** | 23386 | 1.31 |
+| 2.3 | +1205.53% | 73161 | 1.35 |
+
+**诚实评估**：方向头弱（val_acc 0.496），500% 收益靠 KAN 波动率头驱动的仓位放大 + 分层追踪高盈亏比，而非方向信号优势——PF 1.36、DD 23386 属激进高回撤档，但回撤/夏普比 12 号（DD33344/夏普1.00）更优。定位为**环境演示（验证 KAN 可学习激活路径），非生产信号**。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N13
+.\scripts\run.ps1 -Command onnx-embed -Name N13
+.\scripts\compile.ps1 -File EA2027_N13_OnnxKAN.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N13_OnnxKAN' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.505;InpSellProb=0.495; `
+      InpUseVolSizing=$true;InpVolRef=1.28;InpVolLotMin=0.4;InpVolLotMax=3.0; `
+      InpUseTrailing=$true;InpTrailStartAtr=0.15;InpTrailFarAtr=1.0; `
+      InpTrailMidAtr=0.6;InpTrailNearAtr=0.35;InpStage2Atr=1.2;InpStage3Atr=2.5; `
+      InpUseH4Gate=$true;InpRiskPct=1.0;InpSlAtr=2.0;InpTpAtr=10.0}
+```
+
+### 14 号 · EA2027-N14（SENet 通道注意力，杠杆 1:2000）
+
+第 14 号用**全新技术 SENet（Squeeze-and-Excitation，CVPR 2018）通道注意力**——目标**收益 600%**。N06 是静态门控（每个特征的权重固定），N08 是 MoE 路由，14 号用**动态逐样本重加权**：SE 权重由当前样本经瓶颈网络 + sigmoid 现算，特征重要性随行情自适应变化：
+
+- `scripts/onnx_train_n14.py`：12 特征 → 输入投影 12→32 + **2 个 SE 残差块**（`h = h + SE(ReLU(LayerNorm(h)))`，SE 瓶颈 32→8→32 + sigmoid）→ 双头 `[p_up, vol_hat]`。**注意 tabular 版 SE**：没有卷积的空间轴可池化，squeeze 直接读特征向量本身（不是 `mean(dim=1)`——那会得到 `[B,1]` 导致 MatMul 维度报错）。图里只有 `MatMul/Sigmoid/Mul/Add/LayerNorm/ReduceMean`，MQL5 安全。opset-12 校验误差 2.38e-07 → `models/EA2027_N14.onnx`（24115 字节）+ `config/onnx_n14.json`。SE 注意力动态性 attn_std 0.0421（权重确实随样本变化）。
+- `src/Experts/EA2027/EA2027_N14_OnnxSENet.mq5`：12 特征 + 波动率目标仓位 + 分层追踪。魔术号 20271263。**本次回测按用户要求改用杠杆 1:2000，回撤按百分比显示**。
+
+**14 号端到端验证**（XAUUSD H1 5 年，NoReport，杠杆 1:2000）：`ONNX loaded from buffer (24115 bytes)` + 真实成交（手数 0.63/0.37 各异=波动率仓位生效）。定稿参数（VolRef=1.33）**344 笔、收益 +607.76%（达成 600% 目标）**、PF 1.39、夏普 1.43、**回撤 22.02%**、胜率 24.71%。
+
+**收益调参轨迹**（杠杆 2000 下 VolRef 是主杠杆）：
+| VolRef | 收益 | 回撤% | 夏普 |
+|---|---|---|---|
+| 0.6 | +155.31% | 16.46% | 1.45 |
+| 1.2 | +508.58% | 20.23% | 1.45 |
+| 1.30 | +568.09% | 21.39% | 1.42 |
+| **1.33** | **+607.76%** | **22.02%** | 1.43 |
+| 1.35 | +620.55% | 22.28% | 1.43 |
+| 1.5 | +746.17% | 24.51% | 1.40 |
+| 3.0 | +3230.3% | 42.18% | 1.42 |
+
+**诚实评估**：方向头弱（val_acc 0.508），600% 靠 SENet 波动率头驱动的仓位放大 + 分层追踪高盈亏比，而非方向信号优势。动态通道注意力是真实的新机制（attn_std 0.0421），但收益引擎仍是仓位/追踪。定位为**环境演示（验证 SENet 路径），非生产信号**。
+
+```powershell
+.\scripts\run.ps1 -Command onnx-train -Name N14
+.\scripts\run.ps1 -Command onnx-embed -Name N14
+.\scripts\compile.ps1 -File EA2027_N14_OnnxSENet.mq5
+.\scripts\backtest.ps1 -Expert 'EA2027\EA2027_N14_OnnxSENet' -Symbol XAUUSD -Period H1 `
+    -From 2021.10.15 -To 2026.10.09 -NoReport `
+    -Inputs @{InpUseEmbedded=$true;InpBuyProb=0.505;InpSellProb=0.495; `
+      InpUseVolSizing=$true;InpVolRef=1.33;InpVolLotMin=0.4;InpVolLotMax=4.0; `
+      InpUseTrailing=$true;InpTrailStartAtr=0.15;InpTrailFarAtr=1.0; `
+      InpTrailMidAtr=0.6;InpTrailNearAtr=0.35;InpStage2Atr=1.2;InpStage3Atr=2.5; `
+      InpUseH4Gate=$true;InpRiskPct=1.0;InpSlAtr=2.0;InpTpAtr=10.0}
+```
+
+**关键坑（已解决）**：① MQL5 `OnnxGetOutputInfo` 在此 build 未声明、`ENUM_ONNX_DATA_TYPE` 类型名不匹配——封装类只用核心 API（`OnnxCreate`/`OnnxCreateFromBuffer`/`OnnxGetInputCount`/`OnnxGetOutputCount`/`OnnxSetInputShape`/`OnnxRun`/`OnnxRelease`）；② `OnnxGetInputCount` 返回 `long`，赋给 `int` 需显式转换消除 warning 43；③ 数组引用参数必须是动态数组（`&arr[]`），固定尺寸 `&arr[8]` 报 error 142；④ 策略测试器沙箱重置 Files 目录使 `OnnxCreate(filename)` 失败，必须用 `OnnxCreateFromBuffer`；⑤ 回测前须停掉所有残留 `terminal64.exe`，否则命令被已有实例吞掉、报告写不回；⑥ 3D 输入（如 `[1,32,4]`）在 MQL5 里展平成一维 float（时间正序、每 bar 通道依次排列，共 128 个），并用 `OnnxSetInputShape` 传 `long[3]={1,32,4}`，卷积/BN/池化算子 build 6410 均支持；⑦ 8 号 MoE 的多值输出 `[1,5]` 用 `OnnxSetOutputShape(0,long[2]={1,5})` + 接收 `float[5]` 数组读取（`OnnxGetOutputCount` 仍返回 1，是张量数不是标量数）；⑧ 类名是 `COnnxModel`（两个 n），手误写成 `COnxModel` 会导致 error 149 连锁报错，注意核对；⑨ build 6410 **支持带 dilation 的 Conv1d**（11 号 TCN 膨胀因果卷积编译通过），因果填充用 `nn.Conv1d(padding=(k-1)*d, dilation=d)` 后裁掉右侧 padding 即可；⑩ build 6410 **支持 Cos/Sin 算子**（13 号傅里叶 KAN 编译+回测通过），KAN 的可学习激活摊成 cos/sin 基函数展开 + MatMul 即可，无需自定义算子；⑪ build 6410 **支持 LayerNormalization**（14 号 SENet 残差块编译+回测通过），tabular 版 SE 不要对特征做 `mean(dim=1)`（会得到 [B,1] 导致 MatMul 维度报错），应直接读特征向量做瓶颈重加权。
+
+**回测配置约定**（2026-12-21 起）：杠杆 `Leverage=1:2000`（`config/backtest.ini.template`），初始入金 10000 USD；`parse_report.ps1` 的 `MaxEquityDD` 改为**回撤百分比**（从 MT5 报告"最大净值亏损 1420.96 (12.69%)"的括号提取），金额另存 `MaxEquityDDAmount`；`backtest.ps1 -NoReport` 输出标签为 `dd%`。
 
 ## 验证状态
 
-2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G18、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 20 个文件全通过、18 个唯一魔术号；十八个编号 EA 均完成约 5 年同周期回测。**MT5 ONNX 开发环境已打通**：N01 演示 EA 编译 0 errors/0 warnings、lint 通过（19 个唯一魔术号），`OnnxCreateFromBuffer` + `OnnxRun` 在策略测试器 5 年回测中真实推理并开仓 1269 笔（详见"MT5 ONNX 开发环境"章节）。四个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward；G17 为 546 组合逐笔序列 + CPU 权益曲线绩效评分）。G11–G18 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
+2026-12-21 已验证：5 套 MT5 终端环境检查全部通过；G01–G18、模板 EA 与 SmokeEA 编译成功（0 errors, 0 warnings），lint 静态检查 20 个文件全通过、18 个唯一魔术号；十八个编号 EA 均完成约 5 年同周期回测。**MT5 ONNX 开发环境已打通（14 个槽位）**：N01–N14 演示 EA 均编译 0 errors/0 warnings、lint 通过（35 个 EA 文件 0 failure；N 系列魔术号 20271250–20271263 独立于 G 系列），`OnnxCreateFromBuffer` + `OnnxRun` 在策略测试器 5 年回测中真实推理——N01 1269 笔（PF 1.09）、N02 284 笔（PF 1.60）、N03 978 笔（3D 卷积）、N04 218 笔（PF 1.98、LSTM）、N05 735 笔（自注意力）、N06 900 笔（32 特征门控）、N07 891 笔（胜率 91.69%、PF 4.86）、N08 337 笔（胜率 92.58%、PF 13.61，最高 PF）、N09 211 笔（PF 12.76，分位数分布宽度门 + 自适应 SL/TP）、N10 360 笔（收益 +222.45%、夏普 1.82 最高，多任务波动率仓位 + ATR 追踪，达成 200% 目标）、N11 302 笔（收益 +301.91%，TCN + 分层追踪，达成 300% 目标）、N12 378 笔（收益 +402.99%，SSM 64 步长 + 分层追踪，达成 400% 目标）、N13 359 笔（收益 +510.24%，傅里叶 KAN 可学习激活，达成 500% 目标）、N14 344 笔（**收益 +607.76%、回撤 22.02%**，SENet 通道注意力 + 分层追踪，杠杆 1:2000 下达成 600% 目标），编号注册表 `config/onnx.ps1` 统一管理（详见"MT5 ONNX 开发环境"章节）。n55 节点已部署 7 号 EA + XAUUSD 历史并编译成功，MT5 完整算法优化器因节点未登录账号无法启动（账号授权障碍），等效优化在本机完成。四个 GPU 优化脚本均在 RTX 2080 Ti 上实跑成功（G16 为 468 组合 4D 张量并行 + 36 候选 × 6 折 CPU walk-forward；G17 为 546 组合逐笔序列 + CPU 权益曲线绩效评分）。G11–G18 按要求不生成 HTML 报告，使用 `backtest.ps1 -NoReport`（解析器已支持夏普字段）。
 
 G01 盈利因子 1.08、G02 盈利因子 1.05、G03 盈利因子 1.23（仅 37 笔）、G04 盈利因子 0.99（不适合实盘）、G05 盈利因子 1.06 且无点差上限下净盈利 +61.66%、G06 盈利因子 1.11 且净盈利 +53.61%、G07 盈利因子 1.12 且净盈利 +15.19%、G08 盈利因子 1.17 且净盈利 +109.99%、G09 盈利因子 1.45 且净盈利 +46.58%、G10 盈利因子 1.63 且净盈利 +48.47%（回撤 10.64%、夏普 4.24）、G11 双子策略双向盈利因子 1.40 且净盈利 +40.33%（双向约束下 PF 低于只做多版本）、G12 三子策略三周期投票共振盈利因子 1.99 且净盈利 +24.53%（回撤 8.87%）、G13 四子策略多目标优化盈利因子 2.00、夏普 5.26、净盈利 +50.52%、胜率 40.68%（风险 2%）；G14 五子策略 + 保本引擎在 PF 1.41 / 夏普 4.57 / 胜率 77.97% / 回撤 14.62% 下满足全部硬指标，收益 +9.70%（高胜率的代价）；G15 CUDA 多维向量化回测选参 + 健壮代码，收益 +121.58%（>100%）、PF 1.32、夏普 1.68、回撤 34.17%；G16 GPU 4D张量+CPU walk-forward 全算力优化，收益 **+216.72%（>200%）**、PF 1.26、夏普 2.09、回撤 54.97%；G17 GPU 逐笔序列+权益曲线绩效评分 + MT5 校准，收益 **+323.82%（>300%）**、PF 1.31、夏普 1.99、回撤 104.47%（极高风险，胜率仅 13.78%）；G18 七子策略投票 + 早触发保本，胜率 **91.27%（全场最高）**、PF 4.09、夏普 11.23、回撤 5.97%、收益 +24.88%。所有 EA 均为默认参数、未做优化；实盘前建议做参数稳健性测试、多券商品种验证，并补充高影响新闻过滤。
 

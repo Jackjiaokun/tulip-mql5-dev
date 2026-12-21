@@ -1,0 +1,15 @@
+field,value
+model,a trous redundant wavelet MRA (info/enhancement) + ER direction
+scales_J,4
+lag,10
+coherence_threshold,info-only (not a trade filter)
+noise_warn_threshold,0.08875
+er_threshold,0.3
+jump_threshold,2.9227
+lowCoh_consistency,0.4914
+highCoh_consistency,0.4883
+coherence_separation,-0.0031
+test_sharpe_ER,0.1841
+test_pf_ER,1.1096
+test_trades_ER,5640
+note,"wavelet layer descriptive only; coherence edge ~0, noise gate overfits"

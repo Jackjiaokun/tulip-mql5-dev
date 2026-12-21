@@ -1,0 +1,133 @@
+{
+  "slot": 6,
+  "code": "N06",
+  "model": "models/EA2027_N06.onnx",
+  "onnx_path_in_terminal": "EA2027_N06.onnx",
+  "framework": "PyTorch wide-feature gated regressor -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "wide-feature gated regressor",
+  "features": [
+    "mom_3",
+    "mom_5",
+    "mom_10",
+    "mom_20",
+    "mom_40",
+    "mom_60",
+    "ema_dev_10",
+    "ema_dev_20",
+    "ema_dev_50",
+    "ema_dev_100",
+    "ema_dev_200",
+    "ema_slope_10_5",
+    "ema_slope_20_5",
+    "ema_slope_50_10",
+    "ema_slope_200_10",
+    "rsi7_dev",
+    "rsi14_dev",
+    "macd_line",
+    "macd_signal",
+    "macd_hist",
+    "bb_pos",
+    "bb_width",
+    "bb_dev",
+    "atr14_close",
+    "atr50_close",
+    "atr_ratio",
+    "pos20",
+    "pos50",
+    "pos100",
+    "vol_change",
+    "body_strength",
+    "range_pct"
+  ],
+  "n_features": 32,
+  "input_shape": [
+    1,
+    32
+  ],
+  "output_shape": [
+    1,
+    1
+  ],
+  "output": "score = tanh(forward return / ATR / 2) in [-1,1]",
+  "normalization": "folded into ONNX graph (mean/std buffers)",
+  "feature_gate": "learnable sigmoid gate folded into graph (Sigmoid+Mul)",
+  "gate_values": [
+    0.3337606191635132,
+    0.45911476016044617,
+    0.46233510971069336,
+    0.5272103548049927,
+    0.6160113215446472,
+    0.6334088444709778,
+    0.42607811093330383,
+    0.4105760455131531,
+    0.42968544363975525,
+    0.4955906867980957,
+    0.5486688613891602,
+    0.47616222500801086,
+    0.4421916902065277,
+    0.45435503125190735,
+    0.6065492630004883,
+    0.4424107074737549,
+    0.48006340861320496,
+    0.46703365445137024,
+    0.4943714141845703,
+    0.5509334206581116,
+    0.45894917845726013,
+    0.625180721282959,
+    0.47348374128341675,
+    0.5280790328979492,
+    0.5846387147903442,
+    0.6539414525032043,
+    0.5665255188941956,
+    0.5914103388786316,
+    0.6342812776565552,
+    0.6597146987915039,
+    0.302765429019928,
+    0.41268059611320496
+  ],
+  "horizon_bars": 6,
+  "target_scale_atr": 2.0,
+  "warmup_bars": 420,
+  "train_bars": 23144,
+  "val_bars": 5887,
+  "val_corr": -0.021327385235607017,
+  "val_sign_agreement": 0.5058603703074571,
+  "top_gated_features": [
+    {
+      "feature": "vol_change",
+      "gate": 0.6597146987915039
+    },
+    {
+      "feature": "atr_ratio",
+      "gate": 0.6539414525032043
+    },
+    {
+      "feature": "pos100",
+      "gate": 0.6342812776565552
+    },
+    {
+      "feature": "mom_60",
+      "gate": 0.6334088444709778
+    },
+    {
+      "feature": "bb_width",
+      "gate": 0.625180721282959
+    },
+    {
+      "feature": "mom_40",
+      "gate": 0.6160113215446472
+    },
+    {
+      "feature": "ema_slope_200_10",
+      "gate": 0.6065492630004883
+    },
+    {
+      "feature": "pos50",
+      "gate": 0.5914103388786316
+    }
+  ],
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 6 wide-feature demo; H4 trend gate in EA; not a production signal"
+}

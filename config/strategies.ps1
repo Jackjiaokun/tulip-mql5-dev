@@ -402,6 +402,31 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G25'
+        Expert = 'EA2027\EA2027_G25_StabilityFusion'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # BRAND-NEW stability-first fusion: volatility-targeted sizing (VolRef/ATR%)
+        # + equity drawdown brake (hysteresis) on G24's 4-engine strength fusion.
+        # Target >=1500% with improved stability. Node-tuned params to be finalized.
+        Inputs = @{
+            InpUseVolSizing = $true; InpVolRef = 0.006; InpVolFactorMin = 0.3; InpVolFactorMax = 2.0
+            InpUseDDBrake = $true; InpDDTripPct = 20.0; InpDDResumePct = 10.0
+            InpMinScore = 1.0; InpW1LinReg = 1.0; InpW2Boll = 1.0; InpW3Donch = 1.0; InpW4Kelt = 1.0
+            InpUseLinReg = $true; InpRegPeriod = 30; InpRegMult = 2.0
+            InpUseBoll = $true; InpBBPeriod = 20; InpBBDev = 2.0
+            InpUseDonch = $true; InpDonchPeriod = 20
+            InpUseKelt = $true; InpKeltPeriod = 20; InpKeltMult = 1.5
+            InpUseTrendFilter = $true; InpH1EmaPeriod = 200; InpH4TrendGate = $true
+            InpH4EmaPeriod = 200; InpAllowLong = $true; InpAllowShort = $false
+            InpAtrPeriod = 14; InpSlAtr = 0.5; InpTpAtr = 9.0; InpUseChandelier = $false
+            InpRiskPct = 0.7; InpMaxTradesPerDay = 10; InpMaxDailyLossPct = 8.0
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
@@ -419,6 +444,321 @@ $Strategies = @(
             InpAllowLong = $true; InpAllowShort = $false
             InpSlAtr = 2.0; InpTpAtr = 3.0
             InpRiskPct = 1.0; InpMaxSpreadPoints = 0
+        }
+    },
+    @{
+        Name = 'N02'
+        Expert = 'EA2027\EA2027_N02_OnnxRegression'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 2: regression model (12 features, 24-12-1 head) outputs
+        # tanh(forward-return/ATR/2); trades require score threshold + H4 EMA200
+        # trend gate. Model loaded from compiled-in byte buffer (tester-safe).
+        # Verified metrics: net=14422.88 ret%=144.23 pf=1.60 dd=3475.84
+        #                   trades=284 win=53.87 sharpe=5.15
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N02.onnx'; InpMinScore = 0.25
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpSlAtr = 2.0; InpTpAtr = 3.0
+            InpRiskPct = 1.0; InpMaxSpreadPoints = 0
+        }
+    },
+    @{
+        Name = 'N03'
+        Expert = 'EA2027\EA2027_N03_OnnxSequenceCNN'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 3: 1D-CNN over 32-bar x 4-channel sequences (3D input),
+        # sigmoid P(up) binary output; trades need probability threshold +
+        # H4 EMA200 trend gate. Model loaded from compiled-in byte buffer.
+        # Verified metrics: net=143187.34 ret%=1431.87 pf=1.48 dd=27539.60
+        #                   trades=978 win=52.86 sharpe=4.18
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N03.onnx'
+            InpBuyProb = 0.55; InpSellProb = 0.45
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpSlAtr = 2.0; InpTpAtr = 3.0
+            InpRiskPct = 1.0; InpMaxSpreadPoints = 0
+        }
+    },
+    @{
+        Name = 'N04'
+        Expert = 'EA2027\EA2027_N04_OnnxLSTM'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 4: hand-written LSTM (32-step unroll, primitive ops) over
+        # 32x4 sequences, tanh-return regression; trades need |score| threshold
+        # + H4 EMA200 trend gate. Model loaded from compiled-in byte buffer.
+        # Verified metrics: net=15862.1 ret%=158.62 pf=1.98 dd=1293.7
+        #                   trades=218 win=58.72 sharpe=7.54
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N04.onnx'; InpMinScore = 0.25
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpSlAtr = 2.0; InpTpAtr = 3.0
+            InpRiskPct = 1.0; InpMaxSpreadPoints = 0
+        }
+    },
+    @{
+        Name = 'N05'
+        Expert = 'EA2027\EA2027_N05_OnnxTransformer'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 5: hand-written multi-head self-attention encoder over
+        # 32x4 sequences (primitive ops), tanh-return regression; trades need
+        # |score| threshold + H4 EMA200 trend gate.
+        # Verified metrics @MinScore=0.08: net=25656.6 ret%=256.57 pf=1.39
+        #                   dd=3572.91 trades=735 win=48.57 sharpe=2.78
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N05.onnx'; InpMinScore = 0.08
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpSlAtr = 2.0; InpTpAtr = 3.0
+            InpRiskPct = 1.0; InpMaxSpreadPoints = 0
+        }
+    },
+    @{
+        Name = 'N06'
+        Expert = 'EA2027\EA2027_N06_OnnxWideFeatures'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 6: 32 wide features (multi-horizon momentum/EMA/MACD/
+        # Bollinger/ATR/channel/shape) with a learned sigmoid feature gate,
+        # tanh-return regression; trades on |score| threshold + H4 trend gate.
+        # Verified metrics @MinScore=0.10: net=112089.88 ret%=1120.9 pf=1.46
+        #                   dd=24730.56 trades=900 win=52.89 sharpe=4.17
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N06.onnx'; InpMinScore = 0.10
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpSlAtr = 2.0; InpTpAtr = 3.0
+            InpRiskPct = 1.0; InpMaxSpreadPoints = 0
+        }
+    },
+    @{
+        Name = 'N07'
+        Expert = 'EA2027\EA2027_N07_OnnxBreakeven'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 7: high-confidence direction + staged breakeven (G18-style
+        # win-rate core). Tuned via Python pre-optimizer + MT5 backtest for
+        # HIGH WIN RATE + STABILITY. Best: win 91.69%, PF 4.86, DD 10340.
+        # n55 MT5 optimizer was blocked by missing account credentials;
+        # equivalent optimization done locally (config/onnx_n07_opt.json).
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N07.onnx'
+            InpBuyProb = 0.60; InpSellProb = 0.40
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $false
+            InpUseBreakeven = $true; InpBreakevenAtr = 0.03; InpBreakevenLock = 30
+            InpSlAtr = 1.5; InpTpAtr = 3.0
+            InpRiskPct = 0.5; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N08'
+        Expert = 'EA2027\EA2027_N08_OnnxMoE'
+        Symbol = 'XAUUSD'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 8: Mixture-of-Experts (4 experts + softmax gate) with
+        # uncertainty gating: EA computes std(e0..e3) from the 5-value ONNX
+        # output and skips trades when experts disagree. Same staged
+        # breakeven engine as N07. Gate ON win 92.58%/PF 13.61 vs gate OFF
+        # 87.70%/PF 12.40 -> uncertainty filter proven effective.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N08.onnx'
+            InpBuyProb = 0.58; InpSellProb = 0.42; InpMaxDisagree = 0.15
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpUseBreakeven = $true; InpBreakevenAtr = 0.03; InpBreakevenLock = 30
+            InpSlAtr = 1.5; InpTpAtr = 3.0
+            InpRiskPct = 0.5; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N09'
+        Expert = 'EA2027\EA2027_N09_OnnxQuantile'
+        Symbol = 'XAUUSD'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 9: quantile regression predicting the full forward-return
+        # distribution [q10,q25,q50,q75,q90]. Direction from q50, uncertainty
+        # from distribution width (q90-q10), and ADAPTIVE SL/TP per trade from
+        # downside/upside quantiles (vs fixed ATR in slots 1-8). Width gate ON
+        # (3.5) PF 12.76 vs OFF (99) PF 4.57 -> distribution spread filters
+        # quality. Plus N07/N08 staged breakeven. Pure-no-BE case PF only 1.18
+        # -> distribution alone is weak; win rate comes from breakeven engine.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N09.onnx'
+            InpMinQ50 = 0.08; InpMaxWidth = 3.5
+            InpSlScale = 1.0; InpTpScale = 1.0
+            InpMinSlAtr = 0.5; InpMinTpAtr = 0.5
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpUseBreakeven = $true; InpBreakevenAtr = 0.03; InpBreakevenLock = 30
+            InpRiskPct = 0.5; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N10'
+        Expert = 'EA2027\EA2027_N10_OnnxMultiTask'
+        Symbol = 'XAUUSD'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 10: multi-task direction + volatility. FIRST slot to
+        # predict volatility (vol_hat used for volatility-targeted sizing).
+        # HYBRID EXIT = pure ATR trailing (breakeven OFF) so winners RUN:
+        # targets ~200% return. Tuned via VolRef: 0.6->165%, 0.7->222%,
+        # 0.9->317%. Final VolRef 0.7 => 222.45% PF1.46 Sharpe1.82 DD3834.
+        # Low win-rate (28.6%) high-payoff trend mode, unlike slots 7-9.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N10.onnx'
+            InpBuyProb = 0.58; InpSellProb = 0.42
+            InpUseVolSizing = $true; InpVolRef = 0.7; InpVolLotMin = 0.4; InpVolLotMax = 2.0
+            InpUseBreakeven = $false; InpBreakevenAtr = 0.03; InpBreakevenLock = 30
+            InpUseTrailing = $true; InpTrailStartAtr = 0.3; InpTrailDistAtr = 1.0; InpTrailStepPts = 10
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpRiskPct = 1.0; InpSlAtr = 2.0; InpTpAtr = 8.0; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N11'
+        Expert = 'EA2027\EA2027_N11_OnnxTCN'
+        Symbol = 'XAUUSD'
+        Timeframe = 'H1'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # ONNX slot 11: TCN (dilated causal residual blocks 1/2/4/8) reads
+        # 32x4 sequence -> [p_up, vol_hat]. Volatility-targeted sizing +
+        # NEW staged trailing (distance tightens 1.0->0.6->0.35 ATR as profit
+        # grows). Target ~300% return. Tuned VolRef 0.7->103%/1.5->202%/
+        # 1.65->283%/1.72->301.91% (final)/1.8->327%. Aggressive high-DD mode.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N11.onnx'
+            InpBuyProb = 0.505; InpSellProb = 0.495
+            InpUseVolSizing = $true; InpVolRef = 1.72; InpVolLotMin = 0.4; InpVolLotMax = 3.0
+            InpUseTrailing = $true; InpTrailStartAtr = 0.15
+            InpTrailFarAtr = 1.0; InpTrailMidAtr = 0.6; InpTrailNearAtr = 0.35
+            InpStage2Atr = 1.2; InpStage3Atr = 2.5; InpTrailStepPts = 10
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpRiskPct = 1.0; InpSlAtr = 2.0; InpTpAtr = 10.0; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N12'; Expert = 'EA2027\EA2027_N12_OnnxSSM'; Symbol = 'XAUUSD'
+        Period = 'H1'; From = '2021.10.15'; To = '2026.10.09'
+        NoReport = $true
+        # ONNX slot 12: selective diagonal State-Space Model (S4D-style,
+        # Mamba family) - 4th sequence paradigm after RNN/CNN/Transformer.
+        # Multi-scale learnable decay + input-dependent write gate, unrolled
+        # 64 steps (2x N11). 64x4 sequence -> [p_up, vol_hat]. Volatility
+        # sizing + staged trailing. Target ~400%. Tuned VolRef 1.6->367%/
+        # 1.7->402.99% (final)/1.9->478%. Aggressive high-DD mode.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N12.onnx'
+            InpBuyProb = 0.505; InpSellProb = 0.495
+            InpUseVolSizing = $true; InpVolRef = 1.7; InpVolLotMin = 0.4; InpVolLotMax = 3.0
+            InpUseTrailing = $true; InpTrailStartAtr = 0.15
+            InpTrailFarAtr = 1.0; InpTrailMidAtr = 0.6; InpTrailNearAtr = 0.35
+            InpStage2Atr = 1.2; InpStage3Atr = 2.5; InpTrailStepPts = 10
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpRiskPct = 1.0; InpSlAtr = 2.0; InpTpAtr = 10.0; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N13'; Expert = 'EA2027\EA2027_N13_OnnxKAN'; Symbol = 'XAUUSD'
+        Period = 'H1'; From = '2021.10.15'; To = '2026.10.09'
+        NoReport = $true
+        # ONNX slot 13: Fourier KAN (Kolmogorov-Arnold Network) - learnable
+        # activation (per-edge Fourier series cos/sin harmonics) vs fixed
+        # activations in slots 1-12. 12 features -> [p_up, vol_hat]. Graph
+        # uses only Cos/Sin/MatMul/Add (MQL5 safe). Volatility sizing +
+        # staged trailing. Target ~500%. KAN vol_hat wide [0.105,2.912],
+        # tuned VolRef 1.0->339%/1.25->489%/1.28->510.24% (final)/2.3->1205%.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N13.onnx'
+            InpBuyProb = 0.505; InpSellProb = 0.495
+            InpUseVolSizing = $true; InpVolRef = 1.28; InpVolLotMin = 0.4; InpVolLotMax = 3.0
+            InpUseTrailing = $true; InpTrailStartAtr = 0.15
+            InpTrailFarAtr = 1.0; InpTrailMidAtr = 0.6; InpTrailNearAtr = 0.35
+            InpStage2Atr = 1.2; InpStage3Atr = 2.5; InpTrailStepPts = 10
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpRiskPct = 1.0; InpSlAtr = 2.0; InpTpAtr = 10.0; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N14'; Expert = 'EA2027\EA2027_N14_OnnxSENet'; Symbol = 'XAUUSD'
+        Period = 'H1'; From = '2021.10.15'; To = '2026.10.09'
+        NoReport = $true
+        # ONNX slot 14: SENet (Squeeze-and-Excitation) channel attention -
+        # DYNAMIC per-sample feature reweighting (vs N06 static gate, N08 MoE).
+        # 2 residual blocks (LayerNorm+Linear+SE), 12 features -> [p_up,vol_hat].
+        # Graph = MatMul/Sigmoid/Mul/Add/LayerNorm (MQL5 safe). Volatility
+        # sizing + staged trailing. Backtested at 1:2000 leverage. Target ~600%.
+        # Tuned VolRef 0.6->155%/1.2->509%/1.30->568%/1.33->607.76% (final)/
+        # 1.35->621%/1.5->746%/3.0->3230%. Aggressive high-DD mode.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N14.onnx'
+            InpBuyProb = 0.505; InpSellProb = 0.495
+            InpUseVolSizing = $true; InpVolRef = 1.33; InpVolLotMin = 0.4; InpVolLotMax = 4.0
+            InpUseTrailing = $true; InpTrailStartAtr = 0.15
+            InpTrailFarAtr = 1.0; InpTrailMidAtr = 0.6; InpTrailNearAtr = 0.35
+            InpStage2Atr = 1.2; InpStage3Atr = 2.5; InpTrailStepPts = 10
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpRiskPct = 1.0; InpSlAtr = 2.0; InpTpAtr = 10.0; InpMaxSpreadPoints = 0
+        }
+    }
+    @{
+        Name = 'N15'; Expert = 'EA2027\EA2027_N15_OnnxHopfield'; Symbol = 'XAUUSD'
+        Period = 'H1'; From = '2021.10.15'; To = '2026.10.09'
+        NoReport = $true
+        # ONNX slot 15: Modern Hopfield associative memory (16 learned
+        # patterns read via softmax dot-product retrieval) - new inductive
+        # bias vs N05/N13 attention. 12 features -> [p_up,vol_hat]. NEW
+        # stability-first engine: confidence-scaled sizing + equity drawdown
+        # brake + consecutive-loss cooldown, on top of vol sizing + staged
+        # trailing. Target ~700% at 1:2000 leverage with better risk-adjusted
+        # efficiency than N14 (PF/Sharpe). Stability engine verified by
+        # control test: OFF -> ret2369%/DD56.55%/Sharpe0.79/PF1.19;
+        # ON -> ret739%/DD26.97%/Sharpe1.45/PF1.57 at same leverage.
+        # Tuned: VolRef 4.2/confMin0.35/choke8-22-0.25 -> 739.64% PF1.57
+        # Sharpe1.45 DD26.97% (final). Tighter SL/softer choke all degrade.
+        Inputs = @{
+            InpUseEmbedded = $true; InpModelFile = 'EA2027_N15.onnx'
+            InpBuyProb = 0.505; InpSellProb = 0.495
+            InpUseVolSizing = $true; InpVolRef = 4.2; InpVolLotMin = 0.4; InpVolLotMax = 10.0
+            InpUseConfSizing = $true; InpConfNeutral = 0.5; InpConfFull = 0.25; InpConfMinMult = 0.35
+            InpUseDDChoke = $true; InpDDChokeStartPct = 8.0; InpDDChokeFullPct = 22.0; InpDDChokeMinMult = 0.25
+            InpUseLossCooldown = $true; InpMaxConsecLoss = 4; InpCooldownBars = 6
+            InpUseTrailing = $true; InpTrailStartAtr = 0.15
+            InpTrailFarAtr = 1.0; InpTrailMidAtr = 0.6; InpTrailNearAtr = 0.35
+            InpStage2Atr = 1.2; InpStage3Atr = 2.5; InpTrailStepPts = 10
+            InpUseH4Gate = $true; InpAllowLong = $true; InpAllowShort = $true
+            InpRiskPct = 1.0; InpSlAtr = 2.0; InpTpAtr = 10.0; InpMaxSpreadPoints = 0
         }
     }
 )

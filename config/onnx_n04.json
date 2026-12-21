@@ -1,0 +1,52 @@
+{
+  "slot": 4,
+  "code": "N04",
+  "model": "models/EA2027_N04.onnx",
+  "onnx_path_in_terminal": "EA2027_N04.onnx",
+  "framework": "PyTorch unrolled LSTM -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "sequence LSTM regressor",
+  "channels": [
+    "body_atr",
+    "range_atr",
+    "rsi_dev",
+    "pos20"
+  ],
+  "input_shape": [
+    1,
+    32,
+    4
+  ],
+  "output_shape": [
+    1,
+    1
+  ],
+  "output": "score = tanh(forward return / ATR / 2) in [-1,1]",
+  "normalization": "folded into ONNX graph (mean/std buffers, per channel)",
+  "lstm_hidden": 16,
+  "lstm_unroll_steps": 32,
+  "lstm_note": "hand-written gates (MatMul/Sigmoid/Tanh only), no nn.LSTM operator",
+  "mean": [
+    0.015179100446403027,
+    0.9843986630439758,
+    0.031145969405770302,
+    0.07062037289142609
+  ],
+  "std": [
+    0.665501058101654,
+    0.572409987449646,
+    0.2559969127178192,
+    0.5820924639701843
+  ],
+  "sequence_length": 32,
+  "horizon_bars": 6,
+  "target_scale_atr": 2.0,
+  "warmup_bars": 360,
+  "train_samples": 23277,
+  "val_samples": 5820,
+  "val_corr": 0.04143751460414793,
+  "val_sign_agreement": 0.5144329896907216,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 4 LSTM regression demo; H4 trend gate in EA; not a production signal"
+}

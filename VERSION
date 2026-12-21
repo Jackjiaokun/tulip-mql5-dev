@@ -1,0 +1,11 @@
+EA2027 shared library version: 1.01-1221
+Release date: 2026-12-21
+Brand: 郁金香MQL5开发 / 郁金香金融科技 (Tulip FinTech)
+Library path: src/Include/EA2027/
+Version macro: EA2027_LIB_VERSION (defined in EAFramework.mqh)
+
+This release includes the latest EA2027 common libraries:
+- EAFramework.mqh (core helpers, v1.01-1221)
+- I03Params / I04Weights / I06Model / I07ModelData
+- I08HMM / I09Weights / I10Params / I11Wavelet / I12Fusion
+- OnnxModel.mqh + OnnxModelData*.mqh (N01-N15 embedded ONNX models)

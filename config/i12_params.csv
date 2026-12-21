@@ -1,0 +1,18 @@
+field,value
+model,"6 independent technical votes + info-theory gate, agreement-count fusion"
+votes_kept,"HMM,ER,Structure,MultiFactor,Momentum"
+votes_dropped,VolPos (gated OOS PF 0.917 < 1)
+need_votes,2
+gate_entropy_th,0.671825
+gate_complexity_th,0.412155
+test_pf_fusion,1.2518
+test_sharpe_fusion,0.3812
+test_trades_fusion,1261
+test_pf_ER_baseline,1.1654
+fusion_beats_baseline,True
+vote_HMM_pf,1.2133
+vote_ER_pf,1.1654
+vote_Structure_pf,1.3789
+vote_MultiFactor_pf,1.6238
+vote_Momentum_pf,1.0615
+vote_VolPos_pf,0.917

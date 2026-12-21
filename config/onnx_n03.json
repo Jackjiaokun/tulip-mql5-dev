@@ -1,0 +1,49 @@
+{
+  "slot": 3,
+  "code": "N03",
+  "model": "models/EA2027_N03.onnx",
+  "onnx_path_in_terminal": "EA2027_N03.onnx",
+  "framework": "PyTorch 1D-CNN -> ONNX opset12 float32, native MT5 OnnxRun",
+  "kind": "sequence binary classifier",
+  "channels": [
+    "body_atr",
+    "range_atr",
+    "rsi_dev",
+    "pos20"
+  ],
+  "input_shape": [
+    1,
+    32,
+    4
+  ],
+  "output_shape": [
+    1,
+    1
+  ],
+  "output": "sigmoid P(up over horizon)",
+  "normalization": "folded into ONNX graph (mean/std buffers, per channel)",
+  "mean": [
+    0.015179100446403027,
+    0.9843986630439758,
+    0.031145969405770302,
+    0.07062037289142609
+  ],
+  "std": [
+    0.665501058101654,
+    0.572409987449646,
+    0.2559969127178192,
+    0.5820924639701843
+  ],
+  "sequence_length": 32,
+  "horizon_bars": 6,
+  "up_threshold_atr": 0.15,
+  "warmup_bars": 360,
+  "train_samples": 23277,
+  "val_samples": 5820,
+  "val_accuracy": 0.49312714776632305,
+  "majority_baseline": 0.5371134281158447,
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "data_range": "2021-10-15..2026-10-09",
+  "purpose": "ONNX slot 3 sequence-CNN demo; H4 trend gate in EA; not a production signal"
+}

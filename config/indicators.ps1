@@ -15,6 +15,12 @@ $Indicators = @(
     @{ Serial = 'EA2027-I04'; Name = 'EA2027_I04_GpuMultiFactor'; Title = 'GPU MultiFactor Confluence'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
     @{ Serial = 'EA2027-I05'; Name = 'EA2027_I05_VolumeProfile'; Title = 'Volume Profile Navigator'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
     @{ Serial = 'EA2027-I06'; Name = 'EA2027_I06_GpuNeuralSignal'; Title = 'GPU Neural Signal'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I07'; Name = 'EA2027_I07_OnnxSignalBoard'; Title = 'ONNX Signal Board'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I08'; Name = 'EA2027_I08_KalmanHMMRegime'; Title = 'Kalman HMM Regime Compass'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I09'; Name = 'EA2027_I09_RegimeAdaptiveEnsemble'; Title = 'Regime Adaptive Ensemble'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I10'; Name = 'EA2027_I10_EntropyCompass'; Title = 'Entropy Compass'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I11'; Name = 'EA2027_I11_WaveletMRA'; Title = 'Wavelet MRA Compass'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
+    @{ Serial = 'EA2027-I12'; Name = 'EA2027_I12_TechFusionConfluence'; Title = 'Tech Fusion Confluence'; ChartTF = 'H1'; Buffers = 3; Plots = 2; Notes = 'created from TemplateIndicator' }
 )
 
 function Get-IndicatorSerialNumber {
