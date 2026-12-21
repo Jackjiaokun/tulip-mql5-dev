@@ -1,0 +1,72 @@
+<svg viewBox="0 0 680 700" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>EA2027-G27 多版本优质技术融合架构与绩效</title>
+<desc>G24四引擎软门+G26在线bandit三臂+G25波动率仓位+N07保本+H1H4趋势门的融合架构、节点证伪与定稿绩效</desc>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<style>
+.ts{font-family:var(--font-sans);font-size:12px;fill:var(--muted-foreground)}
+.th{font-family:var(--font-sans);font-size:13px;font-weight:500;fill:var(--node-text)}
+.ttl{font-family:var(--font-sans);font-size:15px;font-weight:500;fill:var(--foreground)}
+.sub{font-family:var(--font-sans);font-size:12px;fill:var(--muted-foreground)}
+.sec{font-family:var(--font-sans);font-size:14px;font-weight:500;fill:var(--foreground)}
+.num{font-family:var(--font-sans);font-size:15px;font-weight:500;fill:var(--node-text)}
+.arr{stroke:var(--muted-foreground);stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+.c-blue{--node-bg:var(--card);--node-border:var(--viz-series-1);--node-text:var(--viz-series-1)}
+.c-teal{--node-bg:var(--card);--node-border:var(--viz-series-2);--node-text:var(--viz-series-2)}
+.c-amber{--node-bg:var(--card);--node-border:var(--viz-series-6);--node-text:var(--viz-series-6)}
+.c-red{--node-bg:var(--card);--node-border:var(--viz-series-8);--node-text:var(--viz-series-8)}
+.c-gray{--node-bg:var(--card);--node-border:var(--viz-series-9);--node-text:var(--foreground)}
+.c-green{--node-bg:var(--card);--node-border:var(--viz-series-7);--node-text:var(--viz-series-7)}
+</style>
+</defs>
+
+<text class="ttl" x="40" y="28">G27 融合多版本优质技术路线</text>
+<text class="sub" x="40" y="48">只保留被节点数据证伪为真的组件；被证伪的组件保留代码但默认关闭并记录</text>
+
+<text class="sec" x="40" y="76">五层融合（每层来自不同版本，可独立开关做消融）</text>
+<g class="c-blue"><rect x="40" y="88" width="600" height="38" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="107" dominant-baseline="central">1 · G24 四引擎强度融合（含 G23 最小二乘回归通道）→ H1 质量分数</text></g>
+<g class="c-green"><rect x="40" y="132" width="600" height="38" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="151" dominant-baseline="central">2 · G26 在线 bandit 三臂 M15：微 Donchian / MACD 脉冲 / 布林反转</text></g>
+<g class="c-teal"><rect x="40" y="176" width="600" height="38" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="195" dominant-baseline="central">3 · G25 波动率目标仓位：risk × clamp(VolRef / ATR%, 0.3, 1.0)</text></g>
+<g class="c-amber"><rect x="40" y="220" width="600" height="38" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="239" dominant-baseline="central">4 · N07 分级保本 + H1 ATR 退出：触发 1.2 ATR，锁定 20 点</text></g>
+<g class="c-blue"><rect x="40" y="264" width="600" height="38" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="283" dominant-baseline="central">5 · G10/G25 趋势门：H1 EMA200 + H4 EMA200，只做多（做空负期望）</text></g>
+
+<text class="sec" x="40" y="332">关键设计：质量门从「硬拦截」改为「软风险调制」</text>
+<g class="c-teal"><rect x="40" y="344" width="600" height="54" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="364" dominant-baseline="central">risk_eff = risk × VolFactor × clamp(fused/minScore, 0.9, 1.0)</text>
+<text class="ts" x="56" y="384" dominant-baseline="central">硬门：1775→580 笔 / PF1.59→0.88（有害）；软门：保留频率且 PF1.51→1.65</text></g>
+
+<text class="sec" x="40" y="428">节点证伪（保留代码，默认关闭）</text>
+<g class="c-red"><rect x="40" y="440" width="292" height="54" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="56" y="459" dominant-baseline="central">早保本 0.4 ATR（N07 原版）</text>
+<text class="ts" x="56" y="479" dominant-baseline="central">胜率 34%→62% 但 PF1.59→0.88</text></g>
+<g class="c-red"><rect x="348" y="440" width="292" height="54" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="364" y="459" dominant-baseline="central">ATR 追踪 / 硬质量门</text>
+<text class="ts" x="364" y="479" dominant-baseline="central">PF 1.02 / 0.88，均有害</text></g>
+
+<text class="sec" x="40" y="524">融合层消融（证明每层都有真贡献）</text>
+<g class="c-green"><rect x="40" y="536" width="188" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="52" y="554" dominant-baseline="central">完整融合</text>
+<text class="num" x="52" y="575" dominant-baseline="central">+5252% / PF1.65</text></g>
+<g class="c-gray"><rect x="238" y="536" width="202" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="250" y="554" dominant-baseline="central">关软门</text>
+<text class="ts" x="250" y="575" dominant-baseline="central">+3678% / PF1.51</text></g>
+<g class="c-gray"><rect x="450" y="536" width="190" height="52" rx="8" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="462" y="554" dominant-baseline="central">关 bandit</text>
+<text class="ts" x="462" y="575" dominant-baseline="central">+2459% / PF1.48</text></g>
+
+<text class="sec" x="40" y="618">定稿绩效（Trial5 XAUUSD M15，2021.10–2026.10，已固化默认值）</text>
+<g class="c-green"><rect x="40" y="630" width="292" height="60" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="num" x="56" y="652" dominant-baseline="central">+5252.49%</text>
+<text class="ts" x="56" y="674" dominant-baseline="central">PF 1.65 · 夏普 2.60 · 胜率 35.97%</text></g>
+<g class="c-amber"><rect x="348" y="630" width="292" height="60" rx="10" fill="var(--node-bg)" stroke="var(--node-border)" stroke-width="0.5"/>
+<text class="th" x="364" y="652" dominant-baseline="central">分段双盈利 + 平台区</text>
+<text class="ts" x="364" y="674" dominant-baseline="central">+232% / +1520%；VolRef 0.0018–0.0021 平滑</text></g>
+<text class="ts" x="40" y="696">历史回测绩效，非实盘承诺；1554 笔高频复利策略绝对回撤随收益放大，属高风险高收益。</text>
+</svg>

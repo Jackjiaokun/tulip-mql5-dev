@@ -463,6 +463,40 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G27'
+        Expert = 'EA2027\EA2027_G27_HybridElite'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.10.09'
+        Report = ''
+        NoReport = $true
+        # FUSION of node-verified edges from multiple versions: G24 four-engine
+        # H1 strength gate (incl. G23 LinReg), G26 bandit M15 arms, G25 vol-target
+        # sizing, N07 staged breakeven + trailing, H4 trend gate. Target 2500%.
+        Inputs = @{
+            InpUseQualityGate = $true; InpGateMode = 2; InpMinScore = 1.0; InpGateSoftMin = 0.9
+            InpW1LinReg = 1.0; InpW2Boll = 1.0; InpW3Donch = 1.0; InpW4Kelt = 1.0
+            InpRegPeriod = 30; InpRegMult = 2.0
+            InpBBPeriod = 20; InpBBDev = 2.0
+            InpDonchPeriod = 20; InpKeltPeriod = 20; InpKeltMult = 1.5
+            InpUseBandit = $true; InpAdaptGain = 1.0; InpLearnRate = 0.25
+            InpRewardMin = 0.25; InpRewardMax = 2.5
+            InpUseArm1 = $true; InpT1 = 0.3; InpMicroDonch = 8
+            InpUseArm2 = $true; InpT2 = 0.25; InpMacdFast = 12; InpMacdSlow = 26; InpMacdSignal = 9
+            InpUseArm3 = $true; InpT3 = 0.3; InpArmBBPeriod = 20; InpArmBBDev = 2.0
+            InpH1TrendGate = $true; InpH1EmaPeriod = 200
+            InpH4TrendGate = $true; InpH4EmaPeriod = 200
+            InpAllowLong = $true; InpAllowShort = $false
+            InpSignalTF = 'M15'; InpCooldownBars = 12; InpMinScoreArm = 0.3
+            InpAtrPeriod = 14; InpStopAtrH1 = $true; InpSlAtr = 0.5; InpTpAtr = 9.0
+            InpUseBreakeven = $true; InpBeTriggerAtr = 0.4; InpBeLockPoints = 20.0
+            InpUseTrailing = $false; InpTrailStartAtr = 1.0; InpTrailDistAtr = 2.0
+            InpUseVolSizing = $true; InpVolRef = 0.0020; InpVolFactorMin = 0.3; InpVolFactorMax = 1.0
+            InpRiskPct = 1.2; InpFixedLot = 0.2
+            InpMaxDailyLossPct = 8.0; InpMaxTradesPerDay = 20
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
