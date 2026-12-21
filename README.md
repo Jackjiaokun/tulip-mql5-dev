@@ -9,6 +9,7 @@
 > 商业标识：[完整标识](assets/brand/tulip-fintech-logo.svg) · [单独图标](assets/brand/tulip-fintech-icon.svg)
 
 > 当前库文件版本：**1.01-1221**（2026-12-21，见 [VERSION](VERSION)；公共库宏 `EA2027_LIB_VERSION`）
+> 架构与代码健壮性规范：[ARCHITECTURE.md](ARCHITECTURE.md)（MathGuard / RiskGuard / IndicatorGuard / OnnxModel 护栏与全量体检命令）
 
 ## 目录结构
 

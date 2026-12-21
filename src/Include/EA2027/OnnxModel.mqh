@@ -1,14 +1,18 @@
 //+------------------------------------------------------------------+
 //| EA2027 ONNX inference wrapper                                     |
-//| Thin, defensive wrapper over MetaTrader 5 native ONNX API         |
-//| (OnnxCreate / OnnxSetInputShape / OnnxRun / OnnxRelease).          |
+//| Hardened wrapper over MetaTrader 5 native ONNX API.               |
+//| Adds input/output finiteness checks, shape validation, error       |
+//| diagnostics and a consecutive-failure circuit breaker.            |
 //|                                                                    |
-//| Models are standard .onnx files placed in <terminal>/MQL5/Files/   |
-//| (the sandbox path). sync.ps1 copies models/EA2027_N01.onnx there.  |
-//| PyTorch/onnxruntime training side: scripts\onnx_train.py.          |
+//| Deterministic tester path: compile model bytes into an .mqh via    |
+//| scripts\onnx_to_mqh.py and call LoadFromBuffer(). Agent sandboxes  |
+//| reset MQL5\Files, so OnnxCreate(filename) is unreliable in tests.  |
+//| All existing public method signatures are preserved.              |
 //+------------------------------------------------------------------+
 #ifndef __EA2027_ONNX_MODEL_MQH__
 #define __EA2027_ONNX_MODEL_MQH__
+
+#include <EA2027/MathGuard.mqh>
 
 // MQL5 ONNX flags (from MQL5 standard headers).
 #ifndef ONNX_DEFAULT
@@ -29,63 +33,128 @@ private:
    bool    m_ready;
    int     m_inCount;
    int     m_outCount;
+   int     m_failStreak;
+   int     m_failures;
+   int     m_maxFailStreak;
+   int     m_lastError;
+
+   bool ValidShape(const long &shape[])
+   {
+      int n = ArraySize(shape);
+      if(n <= 0 || n > 8) return false;
+      int positive = 0;
+      for(int i = 0; i < n; i++)
+      {
+         if(shape[i] < -1 || shape[i] > 100000000) return false;
+         if(shape[i] > 0) positive++;
+      }
+      return positive > 0;
+   }
+
+   void RecordFailure(const int code, const string where)
+   {
+      m_lastError = code;
+      m_failStreak++;
+      m_failures++;
+      PrintFormat("ONNX: %s failed (err=%d, streak=%d/%d)", where, code,
+                  m_failStreak, m_maxFailStreak);
+   }
 
 public:
    COnnxModel(void) : m_handle(INVALID_HANDLE), m_file(""), m_ready(false),
-                      m_inCount(0), m_outCount(0) {}
+                      m_inCount(0), m_outCount(0), m_failStreak(0),
+                      m_failures(0), m_maxFailStreak(5), m_lastError(0) {}
 
    ~COnnxModel(void) { Release(); }
 
    // Load a .onnx file from MQL5/Files/ (sandbox-relative filename).
+   // Prefer LoadFromBuffer() inside the strategy tester.
    bool Load(const string filename, const uint flags = ONNX_DEFAULT)
    {
       Release();
+      if(filename == "")
+      {
+         Print("ONNX: empty filename");
+         return false;
+      }
       m_file = filename;
       m_handle = OnnxCreate(filename, flags);
       if(m_handle == INVALID_HANDLE)
       {
-         PrintFormat("ONNX: OnnxCreate('%s') failed, err=%d", filename, GetLastError());
+         m_lastError = GetLastError();
+         PrintFormat("ONNX: OnnxCreate('%s') failed, err=%d", filename, m_lastError);
          return false;
       }
       m_inCount  = (int)OnnxGetInputCount(m_handle);
       m_outCount = (int)OnnxGetOutputCount(m_handle);
+      if(m_inCount <= 0 || m_outCount <= 0)
+      {
+         PrintFormat("ONNX: invalid IO counts (%d in, %d out) for '%s'",
+                     m_inCount, m_outCount, filename);
+         Release();
+         return false;
+      }
       m_ready = true;
       PrintFormat("ONNX loaded '%s': %d input(s), %d output(s)", filename, m_inCount, m_outCount);
       return true;
    }
 
-   // Load a .onnx model from an in-memory byte buffer (e.g. a model compiled
-   // into the EA via OnnxModelData.mqh). This is the deterministic path for
-   // the strategy tester, where agent sandboxes reset MQL5\Files at run start.
-   bool LoadFromBuffer(const uchar &model[], const uint flags = ONNX_DEFAULT)
+   // Load a .onnx model from an in-memory byte buffer (deterministic tester path).
+   bool LoadFromBuffer(const uchar &modelBytes[], const uint flags = ONNX_DEFAULT)
    {
       Release();
+      int bytes = ArraySize(modelBytes);
+      if(bytes <= 0)
+      {
+         Print("ONNX: empty model buffer");
+         return false;
+      }
       m_file = "<buffer>";
-      m_handle = OnnxCreateFromBuffer(model, flags);
+      m_handle = OnnxCreateFromBuffer(modelBytes, flags);
       if(m_handle == INVALID_HANDLE)
       {
-         PrintFormat("ONNX: OnnxCreateFromBuffer failed, err=%d", GetLastError());
+         m_lastError = GetLastError();
+         PrintFormat("ONNX: OnnxCreateFromBuffer failed, err=%d", m_lastError);
          return false;
       }
       m_inCount  = (int)OnnxGetInputCount(m_handle);
       m_outCount = (int)OnnxGetOutputCount(m_handle);
+      if(m_inCount <= 0 || m_outCount <= 0)
+      {
+         PrintFormat("ONNX: invalid IO counts (%d in, %d out)", m_inCount, m_outCount);
+         Release();
+         return false;
+      }
       m_ready = true;
       PrintFormat("ONNX loaded from buffer (%d bytes): %d input(s), %d output(s)",
-                  ArraySize(model), m_inCount, m_outCount);
+                  bytes, m_inCount, m_outCount);
       return true;
    }
 
    bool IsReady(void) const { return m_ready; }
    int  InputCount(void) const { return m_inCount; }
    int  OutputCount(void) const { return m_outCount; }
+   string ModelName(void) const { return m_file; }
+   int  LastError(void) const { return m_lastError; }
+   int  FailureCount(void) const { return m_failures; }
+   int  FailStreak(void) const { return m_failStreak; }
+   bool Healthy(void) const { return m_ready && m_failStreak < m_maxFailStreak; }
+
+   void SetMaxFailStreak(const int limit) { m_maxFailStreak = MathMax(1, limit); }
+   void ResetFailures(void) { m_failStreak = 0; m_lastError = 0; }
 
    // Pin the batch dimension of a dynamic input to 1, e.g. shape[] = {1, 8}.
    bool SetInputShape(const uint index, const long &shape[])
    {
       if(!m_ready) return false;
+      if((int)index >= m_inCount || !ValidShape(shape))
+      {
+         PrintFormat("ONNX: invalid input shape index=%u", index);
+         return false;
+      }
       if(!OnnxSetInputShape(m_handle, index, shape))
       {
-         PrintFormat("ONNX: OnnxSetInputShape(%d) failed, err=%d", index, GetLastError());
+         RecordFailure(GetLastError(), "OnnxSetInputShape");
          return false;
       }
       return true;
@@ -94,17 +163,22 @@ public:
    bool SetOutputShape(const uint index, const long &shape[])
    {
       if(!m_ready) return false;
+      if((int)index >= m_outCount || !ValidShape(shape))
+      {
+         PrintFormat("ONNX: invalid output shape index=%u", index);
+         return false;
+      }
       if(!OnnxSetOutputShape(m_handle, index, shape))
       {
-         PrintFormat("ONNX: OnnxSetOutputShape(%d) failed, err=%d", index, GetLastError());
+         RecordFailure(GetLastError(), "OnnxSetOutputShape");
          return false;
       }
       return true;
    }
 
    // Single-input / single-output inference with flat float arrays.
-   // inputs[]  length must equal the product of the input shape (e.g. 8).
-   // outputs[] length must equal the product of the output shape (e.g. 3).
+   // Rejects empty or non-finite tensors and opens the circuit breaker after
+   // m_maxFailStreak consecutive failures to prevent runaway bad inference.
    bool Predict(const float &inputs[], float &outputs[])
    {
       if(!m_ready)
@@ -112,11 +186,37 @@ public:
          Print("ONNX: Predict called before Load");
          return false;
       }
-      if(!OnnxRun(m_handle, ONNX_DEFAULT, inputs, outputs))
+      if(m_failStreak >= m_maxFailStreak)
       {
-         PrintFormat("ONNX: OnnxRun failed, err=%d", GetLastError());
+         if(m_failStreak == m_maxFailStreak)
+            PrintFormat("ONNX: circuit breaker open after %d consecutive failures", m_failStreak);
+         m_failStreak++;
          return false;
       }
+      int nIn = ArraySize(inputs);
+      int nOut = ArraySize(outputs);
+      if(nIn <= 0 || nOut <= 0)
+      {
+         PrintFormat("ONNX: empty tensor (in=%d, out=%d)", nIn, nOut);
+         return false;
+      }
+      if(!EA_FiniteFloatArray(inputs))
+      {
+         Print("ONNX: non-finite input tensor rejected");
+         RecordFailure(-1, "input_finite_check");
+         return false;
+      }
+      if(!OnnxRun(m_handle, ONNX_DEFAULT, inputs, outputs))
+      {
+         RecordFailure(GetLastError(), "OnnxRun");
+         return false;
+      }
+      if(!EA_FiniteFloatArray(outputs))
+      {
+         RecordFailure(-2, "output_finite_check");
+         return false;
+      }
+      m_failStreak = 0;
       return true;
    }
 
@@ -130,6 +230,8 @@ public:
       m_ready = false;
       m_inCount = 0;
       m_outCount = 0;
+      m_failStreak = 0;
+      m_lastError = 0;
    }
 };
 

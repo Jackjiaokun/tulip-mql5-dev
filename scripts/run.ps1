@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('check', 'compile', 'backtest', 'all', 'report', 'lint', 'gpu', 'onnx-train', 'onnx-embed', 'onnx-list', 'new-indicator', 'compile-indicator', 'lint-indicator')]
+    [ValidateSet('check', 'audit', 'compile', 'compile-all', 'compile-script', 'backtest', 'all', 'report', 'lint', 'lint-all', 'gpu', 'onnx-train', 'onnx-embed', 'onnx-list', 'new-indicator', 'compile-indicator', 'lint-indicator')]
     [string]$Command,
     [string]$Name,
     [string]$Title,
@@ -30,11 +30,26 @@ switch ($Command) {
     'check' {
         & (Join-Path $PSScriptRoot 'env-check.ps1')
     }
+    'audit' {
+        $params = @{}
+        if ($OutputCsv) { $params['OutputCsv'] = $OutputCsv }
+        & (Join-Path $PSScriptRoot 'audit.ps1') @params
+    }
     'compile' {
         if ($Name) {
             & (Join-Path $PSScriptRoot 'compile.ps1') -File ("$Name.mq5")
         } else {
             & (Join-Path $PSScriptRoot 'compile.ps1') -All
+        }
+    }
+    'compile-all' {
+        & (Join-Path $PSScriptRoot 'compile.ps1') -Everything
+    }
+    'compile-script' {
+        if ($Name) {
+            & (Join-Path $PSScriptRoot 'compile.ps1') -Scripts -File ("$Name.mq5")
+        } else {
+            & (Join-Path $PSScriptRoot 'compile.ps1') -Scripts
         }
     }
     'backtest' {
@@ -60,6 +75,9 @@ switch ($Command) {
     }
     'lint' {
         & (Join-Path $PSScriptRoot 'lint.ps1')
+    }
+    'lint-all' {
+        & (Join-Path $PSScriptRoot 'lint.ps1') -All
     }
     'new-indicator' {
         if (-not $Name) { throw "-Name is required for new-indicator (e.g. RsiDivergence)" }
