@@ -1,0 +1,7 @@
+key,value
+grid,8
+cells,64
+epochs,30
+oos_quant_err,1.067782
+oos_cell_return,0.207684
+samples,122031
