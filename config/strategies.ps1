@@ -563,6 +563,38 @@ $Strategies = @(
         }
     },
     @{
+        Name = 'G30'
+        Expert = 'EA2027\EA2027_G30_DistilledFusion'
+        Timeframe = 'M15'
+        From = '2021.10.15'
+        To = '2026.12.19'
+        Report = ''
+        NoReport = $true
+        # DISTILLATION of node-verified edges G23-G29: G28 Kalman + contextual
+        # Q-learning (highest-return engine, +10739%) + G27 four-engine soft gate
+        # + G25 vol-target sizing + N07 breakeven + H1 ATR exits + long only +
+        # cooldown12. Focus on returns, target 10000% (100x).
+        Inputs = @{
+            InpUseKalman = $true; InpKalmanQ = 0.010; InpKalmanR = 1.0; InpVolEmaPeriod = 50.0
+            InpUseQlearn = $true; InpQAlpha = 0.10; InpQInit = 0.30; InpQGain = 1.8; InpUCBExplore = 0.25
+            InpUseArm1 = $true; InpT1 = 0.3; InpMicroDonch = 8
+            InpUseArm2 = $true; InpT2 = 0.25; InpMacdFast = 12; InpMacdSlow = 26; InpMacdSignal = 9
+            InpUseArm3 = $true; InpT3 = 0.3; InpArmBBPeriod = 20; InpArmBBDev = 2.0
+            InpUseQualityGate = $true; InpMinScore = 1.0; InpGateSoftMin = 0.9
+            InpRegPeriod = 30; InpRegMult = 2.0; InpBBPeriod = 20; InpBBDev = 2.0
+            InpDonchPeriod = 20; InpKeltPeriod = 20; InpKeltMult = 1.5
+            InpH1TrendGate = $true; InpH1EmaPeriod = 200
+            InpH4TrendGate = $true; InpH4EmaPeriod = 200
+            InpAllowLong = $true; InpAllowShort = $false
+            InpSignalTF = 'M15'; InpCooldownBars = 12; InpMinScoreArm = 0.3
+            InpAtrPeriod = 14; InpStopAtrH1 = $true; InpSlAtr = 0.5; InpTpAtr = 9.0
+            InpUseBreakeven = $true; InpBeTriggerAtr = 1.2; InpBeLockPoints = 20.0
+            InpUseVolSizing = $true; InpVolRef = 0.0020; InpVolFactorMin = 0.3; InpVolFactorMax = 1.0
+            InpRiskPct = 1.3; InpFixedLot = 0.2
+            InpMaxDailyLossPct = 8.0; InpMaxTradesPerDay = 20
+        }
+    },
+    @{
         Name = 'N01'
         Expert = 'EA2027\EA2027_N01_OnnxSignal'
         Timeframe = 'H1'
